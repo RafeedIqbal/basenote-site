@@ -30,6 +30,7 @@ Submit the sitemap in the verified Google and Bing properties. For a changed URL
 | --- | --- |
 | Google Search Console, 16–29 November 2026 | 484 web impressions, 9 clicks. The separate generative AI report showed 38 impressions. ALPAC received 39 web impressions and 5 AI impressions. |
 | Google index coverage, 27 November 2026 | 13 of 17 sitemap URLs indexed. About, journal index, Contact and Privacy Policy were discovered and awaiting indexing. |
+| Bing AI Performance, 1 September–30 November 2026 | The newly verified property displayed 0 citations and 0 cited pages for the three-month window. |
 | ERP AI Search Radar before launch | 0 company mentions or citations in 27 isolated runs, 14 Claude and 13 ChatGPT. The existing bank covers UK and UAE questions. |
 | Global-English benchmark, 1 December 2026, before publication | 14 separate OpenAI Codex live-web answers, with no location specified in the prompt. Five answers named and linked to Basenote. Two were retail, two Starter Kit and one Alchemy. Each of the other four offers had zero in this sample. |
 | Private label mobile lab baseline | Three simulated mobile Lighthouse 13.6.0 runs had a median LCP of 6.5 seconds. Repeat with the same device profile, cold browser and production URL. The engineering target is a median below 4 seconds. Monitor field data when sufficient visits are available. |
@@ -46,7 +47,7 @@ Use the most recent complete 28 days of Search Console data and the preceding 28
 
 Record the platform, model or application, date, prompt, market when known, whether the company was named, and each company URL actually cited in the buyer-facing answer. Keep the full answer and its sources. Count one mention or citation per answer for the headline rate. Separate a recommendation from a name appearing as an option. Keep platform-reported impressions, actual referrals and prompted samples as separate measures. A missing report or redacted low-volume row is unavailable data.
 
-GA4 events are `product_enquiry_click`, `booking_click` and `generate_lead`, with the allowlisted `offer` parameter. The last event follows a successfully received enquiry and requires permission for analytics. Count accepted business records separately when assessing qualification. In GA4 use the offer event dimension and mark `generate_lead` as a key event. Inspect landing page and source/medium (including search-assistant referrals) alongside the event. Traffic without an identifying referrer remains unattributed.
+The installed Google Tag Manager container is `GTM-NWTC77JT`. Its GA4 destination is `G-L64ZPK9Q7L`. GA4 events are `product_enquiry_click`, `booking_click` and `generate_lead`, with the allowlisted `offer` parameter. The last event follows a successfully received enquiry and requires permission for analytics. Count accepted business records separately when assessing qualification. In GA4 use the offer event dimension and mark `generate_lead` as a key event. Inspect landing page and source/medium (including search-assistant referrals) alongside the event. Traffic without an identifying referrer remains unattributed.
 
 ## Repeatable buyer questions
 
