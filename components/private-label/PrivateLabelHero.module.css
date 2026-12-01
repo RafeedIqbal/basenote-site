@@ -72,6 +72,11 @@
 }
 
 .canvas { opacity: 0; }
+/* Restore the black-matted clip's alpha from its red channel. Both filter
+   primitives operate per pixel and preserve the authored edges. */
+.canvas:is([data-source="overview"], [data-source="motion"]) {
+  filter: url("#private-label-bottle-alpha");
+}
 .hero[data-hero-ready="true"] .canvas { opacity: 1; }
 .hero[data-hero-ready="true"] .poster { visibility: hidden; }
 

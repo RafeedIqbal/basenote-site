@@ -1,30 +1,54 @@
+import { openHeroClip, type HeroClip } from "./hero-motion-clip";
+
 type Crop = { left: number; top: number; width: number; height: number; x: number; y: number };
 type Sheet = { file: string; width: number; height: number; poses: Crop[] };
-export type HeroTier = { width: number; posesPerSheet: number; sheets: Sheet[] };
-export type HeroFrame = { image: ImageBitmap; crop: Crop; sourceWidth: number };
+type ClipKind = "overview" | "complete";
+export type HeroTier = {
+  width: number; posesPerSheet: number; sheets: Sheet[];
+  clips: { fps: number; stride: number; overview: string; complete: string };
+};
+export type HeroFrame = {
+  image: CanvasImageSource; crop: Crop; sourceWidth: number; source: "overview" | "motion" | "lossless";
+};
 
-export function selectHeroTier(tiers: HeroTier[], artworkWidth: number, pixelRatio: number) {
-  const required = artworkWidth * pixelRatio;
-  return tiers.find((tier) => tier.width >= required) ?? tiers[tiers.length - 1];
+export function selectHeroTier<T extends { width: number }>(tiers: T[], artworkWidth: number, pixelRatio: number) {
+  return tiers.find((tier) => tier.width >= artworkWidth * pixelRatio) ?? tiers[tiers.length - 1];
 }
 
+async function openSheet(url: string, sheet: Sheet, signal: AbortSignal) {
+  const response = await fetch(url, { signal, cache: "force-cache", priority: "low" });
+  if (!response.ok) throw new Error("Bottle detail unavailable");
+  const image = await createImageBitmap(await response.blob());
+  if (image.width !== sheet.width || image.height !== sheet.height || signal.aborted) {
+    image.close();
+    throw new Error("Bottle detail expired");
+  }
+  return image;
+}
+
+const media = { clip: openHeroClip, sheet: openSheet };
+
 export class HeroFrameSequence {
-  private readonly decoded = new Map<number, ImageBitmap>();
-  private readonly visited = new Set<number>();
-  private readonly pending = new Map<number, AbortController>();
-  private readonly failed = new Set<number>();
-  private readonly idleWorkers: Worker[] = [];
-  private workersAvailable = typeof Worker !== "undefined";
-  private wanted: number[] = [];
-  private recentTargets: number[] = [];
+  private lifetime = new AbortController();
+  private readonly clips = new Map<ClipKind, HeroClip>();
+  private readonly loading = new Set<ClipKind>();
+  private readonly failed = new Set<ClipKind>();
+  private readonly detail = new Map<number, ImageBitmap>();
+  private detailTimer?: ReturnType<typeof setTimeout>;
+  private detailRequest?: { index: number; controller: AbortController };
+  private readonly failedDetail = new Set<number>();
+  private seeking?: HeroClip;
+  private ready?: { index: number; clip: HeroClip; kind: ClipKind };
+  private shown?: { index: number; source: HeroFrame["source"]; width: number };
   private target = 0;
-  private direction = 1;
-  private stepsInDirection = 0;
-  private shown: { index: number; frame: HeroFrame } | null = null;
-  private active = false;
-  private disposed = false;
   private paintId = 0;
+  private lastPaintTick: CSSNumberish | null = null;
+  private active = false;
+  private primed = false;
+  private moved = false;
+  private settled = false;
   private needsLayout = false;
+  private disposed = false;
 
   constructor(
     private readonly basePath: string,
@@ -32,262 +56,236 @@ export class HeroFrameSequence {
     private tier: HeroTier,
     private readonly onFrame: (index: number, frame: HeroFrame) => void,
     private readonly onError: () => void,
+    private readonly load = media,
   ) {}
 
-  private get sheetIndex() {
-    return Math.floor(this.target / this.tier.posesPerSheet);
-  }
-
-  private get cacheBudget() {
-    return (this.tier.width === 3200 ? 112 : 64) * 1024 * 1024;
-  }
-
-  request(index: number) {
-    const next = Math.max(0, Math.min(this.count - 1, Math.round(index)));
-    if (this.disposed || next === this.target) return;
-    const distance = next - this.target;
-    if (Math.sign(distance) !== this.direction || Math.abs(distance) > this.tier.posesPerSheet * 2) {
-      this.recentTargets.length = 0;
-    }
-    this.recentTargets.push(next);
-    if (this.recentTargets.length > 12) this.recentTargets.shift();
-    const previousSheet = this.sheetIndex;
-    this.target = next;
-    if (previousSheet !== this.sheetIndex) {
-      const step = this.sheetIndex - previousSheet;
-      this.stepsInDirection = step === this.direction ? this.stepsInDirection + 1 : 1;
-      this.direction = Math.sign(step);
-      if (this.active) this.updateWindow();
-    }
-    if (!this.active) return;
-    this.schedulePaint();
+  // A phone can preload the small overview while its compact poster is still visible.
+  prime() {
+    if (this.disposed) return;
+    this.primed = true;
+    this.loadClip("overview");
   }
 
   setActive(active: boolean) {
     if (this.disposed || active === this.active) return;
     this.active = active;
     if (active) {
-      this.updateWindow();
-      if (this.decoded.has(this.sheetIndex)) this.schedulePaint();
+      if (this.failed.size === 2) { this.onError(); return; }
+      this.prime();
+      this.loadClip("complete");
+      this.drive();
+      this.waitForStill();
     } else {
-      this.cancelPending();
+      clearTimeout(this.detailTimer);
+      this.stopDetail();
+      cancelAnimationFrame(this.paintId);
+      this.paintId = 0;
     }
   }
 
   setTier(tier: HeroTier) {
-    if (this.disposed || this.tier === tier) return;
-    this.cancelPending();
-    this.releaseWorkers();
-    this.clearCache();
-    this.recentTargets.length = 0;
-    this.failed.clear();
+    if (this.disposed || tier === this.tier) return;
+    this.release();
+    this.lifetime = new AbortController();
     this.tier = tier;
-    if (this.active) this.updateWindow();
-    this.redraw();
+    this.needsLayout = true;
+    if (this.primed) this.prime();
+    if (this.active) {
+      this.loadClip("complete");
+      this.waitForStill();
+    }
+  }
+
+  request(index: number) {
+    const next = Math.max(0, Math.min(this.count - 1, Math.round(index)));
+    if (this.disposed || next === this.target) return;
+    this.target = next;
+    this.moved = true;
+    if (this.detailRequest && this.detailRequest.index !== this.sheetIndex) this.stopDetail();
+    this.waitForStill();
+    this.drive();
   }
 
   redraw() {
-    if (this.disposed) return;
     this.needsLayout = true;
-    if (this.shown || this.decoded.has(this.sheetIndex)) this.schedulePaint();
+    this.drive();
   }
 
-  private schedulePaint() {
-    if (this.paintId || this.disposed) return;
-    this.paintId = requestAnimationFrame(() => {
-      this.paintId = 0;
-      // If decoding trails a continuous gesture, an already requested pose may
-      // finish first. A jump or reversal discards the previous gesture's targets.
-      const index = this.decoded.has(this.sheetIndex) ? this.target : this.recentTargets.findLast((pose) =>
-        (!this.shown || (pose - this.shown.index) * this.direction > 0)
-        && this.decoded.has(Math.floor(pose / this.tier.posesPerSheet)));
-      const sheet = index === undefined ? this.sheetIndex : Math.floor(index / this.tier.posesPerSheet);
-      const image = this.decoded.get(sheet);
-      if (this.active && index !== undefined && image && (this.shown?.index !== index || this.shown.frame.image !== image)) {
-        const previous = this.shown?.frame.image;
-        const crop = this.tier.sheets[sheet].poses[index % this.tier.posesPerSheet];
-        this.shown = { index, frame: { image, crop, sourceWidth: this.tier.width } };
-        this.visited.add(sheet);
-        this.decoded.delete(sheet);
-        this.decoded.set(sheet, image);
-        this.onFrame(index, this.shown.frame);
-        if (previous && previous !== image && ![...this.decoded.values()].includes(previous)) previous.close();
-      } else if (this.needsLayout && this.shown) {
-        this.onFrame(this.shown.index, this.shown.frame);
+  private get sheetIndex() { return Math.floor(this.target / this.tier.posesPerSheet); }
+
+  private loadClip(kind: ClipKind) {
+    if (this.loading.has(kind) || this.clips.has(kind) || this.failed.has(kind)) return;
+    const generation = this.lifetime.signal;
+    const controller = new AbortController();
+    const stop = () => controller.abort();
+    const deadline = setTimeout(stop, kind === "overview" ? 20000 : 60000);
+    generation.addEventListener("abort", stop, { once: true });
+    this.loading.add(kind);
+    void this.load.clip(this.basePath + "/" + this.tier.clips[kind], this.tier.clips.fps, controller.signal,
+      kind === "overview" ? "high" : "low").then((clip) => {
+      if (generation.aborted || controller.signal.aborted) {
+        clip.close();
+        if (!generation.aborted) this.failClip(kind);
+        return;
       }
-      this.needsLayout = false;
-      this.pump();
+      this.clips.set(kind, clip);
+      this.drive();
+      this.loadDetail();
+    }, () => {
+      if (!generation.aborted) this.failClip(kind);
+    }).finally(() => {
+      clearTimeout(deadline);
+      if (!generation.aborted) this.loading.delete(kind);
+      // Keep the generation listener for seeks on a loaded clip until teardown.
+      if (!this.clips.has(kind) || generation.aborted) generation.removeEventListener("abort", stop);
     });
   }
 
-  private updateWindow() {
-    const current = this.sheetIndex;
-    const wanted: number[] = [];
-    let bytes = 0;
-    // The largest sheets take multiple refreshes to decode. Start one farther
-    // ahead while the nearer ones are already in flight.
-    let offsets = [0, 1, -1, 2, 3];
-    if (this.stepsInDirection >= 2) {
-      offsets = this.tier.width === 3200 ? [0, 3, 1, 4, 2, -1, 5, -2, 6] : [0, 1, -1, 2, 3, -2, 4];
+  private failClip(kind: ClipKind) {
+    this.failed.add(kind);
+    this.clips.get(kind)?.close();
+    this.clips.delete(kind);
+    if (this.ready?.kind === kind) this.ready = undefined;
+    if (this.failed.size === 2 && this.active) this.onError();
+    else {
+      this.drive();
+      this.loadDetail();
     }
-    for (const offset of offsets) {
-      const index = current + this.direction * offset;
-      const sheet = this.tier.sheets[index];
-      if (!sheet) continue;
-      const size = sheet.width * sheet.height * 4;
-      if (offset && bytes + size > this.cacheBudget) continue;
-      wanted.push(index);
-      bytes += size;
-    }
-    this.wanted = wanted;
-    for (const [index, controller] of this.pending) {
-      if (!wanted.includes(index) && Math.abs(index - current) > 2 &&
-          !this.recentTargets.some((pose) => Math.floor(pose / this.tier.posesPerSheet) === index)) {
-        this.pending.delete(index);
-        controller.abort();
-      }
-    }
-    this.pump();
   }
 
-  private reserve(index: number) {
-    const bytes = (key: number) => this.tier.sheets[key].width * this.tier.sheets[key].height * 4;
-    let total = bytes(index);
-    for (const key of this.decoded.keys()) total += bytes(key);
-    for (const key of this.pending.keys()) total += bytes(key);
-    if (total <= this.cacheBudget) return true;
-
-    // Prefer unused prefetches, then the least recently shown sheet. A short
-    // reversal must not evict a recently drawn pose just to speculate ahead.
-    const victims = [...this.decoded.keys()].filter((key) => !this.wanted.includes(key))
-      .sort((a, b) => Number(this.visited.has(a)) - Number(this.visited.has(b)));
-    for (const key of victims) {
-      if (index !== this.sheetIndex && this.visited.has(key) && this.stepsInDirection < 4) continue;
-      const bitmap = this.decoded.get(key)!;
-      this.decoded.delete(key);
-      this.visited.delete(key);
-      if (bitmap !== this.shown?.frame.image) bitmap.close();
-      total -= bytes(key);
-      if (total <= this.cacheBudget) return true;
-    }
-    return false;
-  }
-
-  private pump() {
-    if (!this.active || this.disposed) return;
-    if (this.failed.has(this.sheetIndex)) {
-      this.onError();
+  private drive() {
+    if (this.disposed || !this.active || this.paintId) return;
+    if (this.detail.has(this.sheetIndex)) {
+      if (this.shouldPaint(this.target, "lossless")) this.schedulePaint();
       return;
     }
-    // Give a missing on-screen sheet the connection before starting new prefetches.
-    const targets = this.decoded.has(this.sheetIndex) || this.stepsInDirection >= 2 ? this.wanted : [this.sheetIndex];
-    for (const index of targets) {
-      if (this.pending.size >= (this.tier.width === 3200 ? 4 : 3)) break;
-      if (this.decoded.has(index) || this.pending.has(index) || this.failed.has(index)) continue;
-      if (!this.reserve(index)) continue;
-      const controller = new AbortController();
-      this.pending.set(index, controller);
-      void this.load(index, this.tier.sheets[index], controller);
+    const kind = this.clips.has("complete") ? "complete" : "overview";
+    const clip = this.clips.get(kind);
+    if (!clip || this.seeking) return;
+    const stride = kind === "complete" ? 1 : this.tier.clips.stride;
+    const sample = Math.round(this.target / stride);
+    const index = Math.min(this.count - 1, sample * stride);
+    if (this.ready?.clip === clip && this.ready.index === index) {
+      if (this.canPresent(index) && this.shouldPaint(index, kind === "complete" ? "motion" : "overview")) this.schedulePaint();
+      return;
     }
-  }
-
-  private async load(index: number, sheet: Sheet, controller: AbortController) {
-    const { signal } = controller;
-    let awaitingPaint = false;
-    try {
-      const response = await fetch(this.basePath + "/" + sheet.file, {
-        signal, cache: "force-cache", priority: index === this.sheetIndex ? "high" : "low",
-      });
-      if (!response.ok) throw new Error("Hero sheet unavailable");
-      const blob = await response.blob();
+    this.seeking = clip;
+    const signal = this.lifetime.signal;
+    void clip.seek(sample).then(() => {
       if (signal.aborted) return;
-      const image = await this.decodeSheet(blob, signal);
-      if (signal.aborted) {
-        image.close();
-        return;
-      }
-      if (image.width !== sheet.width || image.height !== sheet.height) {
-        image.close();
-        throw new Error("Invalid hero sheet dimensions");
-      }
-      this.decoded.set(index, image);
-      awaitingPaint = index !== this.sheetIndex && this.recentTargets.some((pose) => Math.floor(pose / this.tier.posesPerSheet) === index);
-      if (index === this.sheetIndex || awaitingPaint) this.schedulePaint();
-    } catch {
-      if (!signal.aborted) this.failed.add(index);
-    } finally {
-      if (this.pending.get(index) === controller) {
-        this.pending.delete(index);
-        if (!awaitingPaint) this.pump();
-      }
+      this.seeking = undefined;
+      this.ready = { index, clip, kind };
+      if (this.active) this.schedulePaint();
+    }, () => {
+      if (signal.aborted) return;
+      this.seeking = undefined;
+      this.failClip(kind);
+    });
+  }
+
+  private shouldPaint(index: number, source: HeroFrame["source"]) {
+    return this.needsLayout || this.shown?.index !== index || this.shown.source !== source || this.shown.width !== this.tier.width;
+  }
+
+  private canPresent(index: number) {
+    return !this.shown || Math.abs(index - this.target) <= Math.abs(this.shown.index - this.target);
+  }
+
+  private schedulePaint() {
+    if (this.paintId) return;
+    // A seek often completes just after a refresh. Draw immediately if this
+    // display interval is unused, so decoding doesn't add a whole frame of lag.
+    const tick = document.timeline.currentTime;
+    if (tick !== null && tick !== this.lastPaintTick) {
+      this.lastPaintTick = tick;
+      this.present();
+      return;
     }
+    this.paintId = requestAnimationFrame(() => {
+      this.paintId = 0;
+      if (!this.active || this.disposed) return;
+      this.lastPaintTick = document.timeline.currentTime;
+      this.present();
+    });
   }
 
-  private async decodeSheet(blob: Blob, signal: AbortSignal): Promise<ImageBitmap> {
-    if (this.tier.width !== 3200 || !this.workersAvailable) return createImageBitmap(blob);
-    try {
-      return await new Promise<ImageBitmap>((resolve, reject) => {
-        const worker = this.idleWorkers.pop() ?? new Worker(new URL("./hero-sheet.worker.ts", import.meta.url));
-        const cleanup = () => {
-          signal.removeEventListener("abort", fail);
-          worker.onmessage = null;
-          worker.onerror = null;
-        };
-        const fail = () => {
-          cleanup();
-          worker.terminate();
-          reject(new Error("Hero sheet worker stopped"));
-        };
-        worker.onmessage = ({ data }: MessageEvent<ImageBitmap | null>) => {
-          if (!data) {
-            fail();
-            return;
-          }
-          cleanup();
-          this.idleWorkers.push(worker);
-          resolve(data);
-        };
-        worker.onerror = fail;
-        signal.addEventListener("abort", fail, { once: true });
-        try {
-          worker.postMessage(blob);
-        } catch {
-          fail();
-        }
-      });
-    } catch (error) {
-      if (signal.aborted) throw error;
-      this.workersAvailable = false;
-      this.releaseWorkers();
-      return createImageBitmap(blob);
+  private present() {
+    const still = this.detail.get(this.sheetIndex);
+    const ready = this.ready;
+    if (still) {
+      this.paint(this.target, still, "lossless");
+    } else if (ready && this.canPresent(ready.index)) {
+      // Keep the closer visible pose when an earlier seek finishes after a reversal.
+      this.paint(ready.index, ready.clip.image, ready.kind === "complete" ? "motion" : "overview");
     }
+    this.drive();
   }
 
-  private releaseWorkers() {
-    for (const worker of this.idleWorkers) worker.terminate();
-    this.idleWorkers.length = 0;
+  private paint(index: number, image: CanvasImageSource, source: HeroFrame["source"]) {
+    if (!this.shouldPaint(index, source)) return;
+    const perSheet = this.tier.posesPerSheet;
+    const crop = this.tier.sheets[Math.floor(index / perSheet)].poses[index % perSheet];
+    this.onFrame(index, { image, crop: source === "lossless" ? crop : { ...crop, x: 0, y: 0 }, sourceWidth: this.tier.width, source });
+    this.shown = { index, source, width: this.tier.width };
+    this.needsLayout = false;
   }
 
-  private cancelPending() {
-    for (const controller of this.pending.values()) controller.abort();
-    this.pending.clear();
+  private waitForStill() {
+    clearTimeout(this.detailTimer);
+    this.settled = false;
+    if (this.active && this.moved) this.detailTimer = setTimeout(() => {
+      this.settled = true;
+      this.loadDetail();
+    }, 350);
   }
 
-  private clearCache() {
-    for (const image of this.decoded.values()) {
-      if (image !== this.shown?.frame.image) image.close();
-    }
-    this.decoded.clear();
-    this.visited.clear();
+  private loadDetail() {
+    const index = this.sheetIndex;
+    if (!this.active || !this.settled || this.disposed || this.detail.has(index) || this.detailRequest ||
+        this.failedDetail.has(index) || (!this.clips.has("complete") && !this.failed.has("complete"))) return;
+    const controller = new AbortController();
+    const sheet = this.tier.sheets[index];
+    this.detailRequest = { index, controller };
+    void this.load.sheet(this.basePath + "/" + sheet.file, sheet, controller.signal).then((image) => {
+      if (controller.signal.aborted) { image.close(); return; }
+      this.detail.set(index, image);
+      if (this.detail.size > 2) {
+        const oldest = this.detail.keys().next().value!;
+        this.detail.get(oldest)!.close();
+        this.detail.delete(oldest);
+      }
+      this.drive();
+    }, () => {
+      if (!controller.signal.aborted) this.failedDetail.add(index);
+    }).finally(() => {
+      if (this.detailRequest?.controller === controller) this.detailRequest = undefined;
+    });
+  }
+
+  private stopDetail() {
+    this.detailRequest?.controller.abort();
+    this.detailRequest = undefined;
+  }
+
+  private release() {
+    this.lifetime.abort();
+    clearTimeout(this.detailTimer);
+    this.stopDetail();
+    cancelAnimationFrame(this.paintId);
+    this.paintId = 0;
+    for (const clip of this.clips.values()) clip.close();
+    for (const image of this.detail.values()) image.close();
+    this.clips.clear();
+    this.detail.clear();
+    this.loading.clear();
+    this.failed.clear();
+    this.failedDetail.clear();
+    this.ready = undefined;
+    this.seeking = undefined;
   }
 
   dispose() {
     this.disposed = true;
-    cancelAnimationFrame(this.paintId);
-    this.cancelPending();
-    this.releaseWorkers();
-    this.clearCache();
-    this.shown?.frame.image.close();
-    this.shown = null;
+    this.release();
   }
 }

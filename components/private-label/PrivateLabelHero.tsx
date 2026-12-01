@@ -192,6 +192,7 @@ export default function PrivateLabelHero({ mobilePoster }: { mobilePoster: strin
         delete section.dataset.heroReady;
         delete surface.dataset.frame;
         delete surface.dataset.resolution;
+        delete surface.dataset.source;
         trigger?.kill(true);
         trigger = undefined;
         activeTrigger = undefined;
@@ -205,7 +206,7 @@ export default function PrivateLabelHero({ mobilePoster }: { mobilePoster: strin
         ScrollTrigger.refresh();
       };
 
-      section.dataset.heroStatic = String(reduced || !context || !window.createImageBitmap);
+      section.dataset.heroStatic = String(reduced || !context);
       if (openSource.current) openSource.current.media = staticView() ? "all" : openMedia;
       measure();
 
@@ -217,9 +218,9 @@ export default function PrivateLabelHero({ mobilePoster }: { mobilePoster: strin
           (index, image) => {
             if (disposed) return;
             current = index;
-            activeIndex = index;
             surface.dataset.frame = String(index);
             surface.dataset.resolution = String(image.sourceWidth);
+            surface.dataset.source = image.source;
             section.dataset.heroReady = "true";
             layout(index, image);
             rememberPosition();
@@ -237,6 +238,7 @@ export default function PrivateLabelHero({ mobilePoster }: { mobilePoster: strin
             buttons.style.pointerEvents = opacity < 0.05 ? "none" : "";
           }
           const frame = Math.min(1, value / 0.9) * lastFrame;
+          activeIndex = Math.round(frame);
           sequence?.request(frame);
         };
         trigger = ScrollTrigger.create({
@@ -255,20 +257,21 @@ export default function PrivateLabelHero({ mobilePoster }: { mobilePoster: strin
           },
         });
         activeTrigger = trigger;
-        // Reserve bandwidth for the phone poster until the first scroll.
-        let nearHero = false;
-        let canLoad = window.scrollY > 0 || (!mobile && document.readyState === "complete");
-        const startLoading = () => {
-          canLoad = true;
-          sequence?.setActive(nearHero);
+        // Prime the full-density overview on entry. A phone keeps its compact
+        // poster and defers the complete clip until the visitor actually scrolls.
+        const bounds = section.getBoundingClientRect();
+        let nearHero = bounds.bottom >= -400 && bounds.top <= window.innerHeight + 400;
+        let engaged = !mobile || window.scrollY > 0;
+        const syncLoading = () => {
+          if (nearHero) sequence?.prime();
+          sequence?.setActive(nearHero && engaged);
         };
-        if (!canLoad) {
-          if (!mobile) window.addEventListener("load", startLoading, { once: true });
-          window.addEventListener("scroll", startLoading, { passive: true, once: true });
-        }
+        const onFirstScroll = () => { engaged = true; syncLoading(); };
+        if (!engaged) window.addEventListener("scroll", onFirstScroll, { passive: true, once: true });
+        syncLoading();
         const observer = new IntersectionObserver(([entry]) => {
           nearHero = entry.isIntersecting;
-          sequence?.setActive(nearHero && canLoad);
+          syncLoading();
         }, { rootMargin: "400px" });
         observer.observe(section);
         update(trigger.progress);
@@ -282,8 +285,7 @@ export default function PrivateLabelHero({ mobilePoster }: { mobilePoster: strin
         heading.addEventListener("focusin", focusCopy);
         match.add(() => () => {
           observer.disconnect();
-          window.removeEventListener("load", startLoading);
-          window.removeEventListener("scroll", startLoading);
+          window.removeEventListener("scroll", onFirstScroll);
           heading.removeEventListener("focusin", focusCopy);
         });
       } else {
@@ -335,6 +337,7 @@ export default function PrivateLabelHero({ mobilePoster }: { mobilePoster: strin
         delete section.dataset.heroStatic;
         delete surface.dataset.frame;
         delete surface.dataset.resolution;
+        delete surface.dataset.source;
         surface.removeAttribute("style");
         items.forEach((item) => item.removeAttribute("style"));
         groups.forEach((group) => group.removeAttribute("style"));
@@ -381,6 +384,12 @@ export default function PrivateLabelHero({ mobilePoster }: { mobilePoster: strin
           </picture>
           <canvas ref={canvas} className={styles.canvas} aria-hidden="true" />
           <svg ref={leaders} className={styles.leaders} viewBox="0 0 1920 1080" aria-hidden="true">
+            <defs>
+              <filter id="private-label-bottle-alpha" x="0" y="0" width="100%" height="100%" colorInterpolationFilters="sRGB">
+                <feColorMatrix values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  -1 0 0 0 1" result="unusedCoverage" />
+                <feComposite in="SourceGraphic" in2="unusedCoverage" operator="arithmetic" k2="1" k3="-1" />
+              </filter>
+            </defs>
             {content.callouts.map((callout) => (
               <g key={callout.id}>
                 <path pathLength="1" strokeDasharray="1" />

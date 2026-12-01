@@ -3,6 +3,7 @@ import { mkdir, readFile, readdir, rename, writeFile } from "node:fs/promises";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import sharp from "sharp";
+import { encodeMotionClips } from "./encode-private-label-motion.mjs";
 
 const root = fileURLToPath(new URL("../", import.meta.url));
 const source = path.resolve(process.argv[2] ?? "/private/tmp/basenote-bottle-work/masters-3200");
@@ -102,7 +103,9 @@ for (const width of [1280, 1920, 3200]) {
     }
     sheets.push(await encodeSheet(width, start, references));
   }
-  tiers.push({ width, posesPerSheet, sheets });
+  const tier = { width, posesPerSheet, sheets };
+  tier.clips = await encodeMotionClips(tier, path.join(destination, "sheets"));
+  tiers.push(tier);
   console.log(width + "px: verified all " + count + " poses in " + sheets.length + " lossless sheets.");
 }
 const manifest = path.join(root, "data/private-label-hero-motion.json");

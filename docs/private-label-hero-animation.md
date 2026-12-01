@@ -4,7 +4,7 @@ The editable Blender scene, complete-scene MP4 and PNG and packed font licences 
 
 ## Regenerate the website assets
 
-Run these commands from the repository root with Blender and the project's npm dependencies installed.
+Run these commands from the repository root with Blender, FFmpeg with the libx264 encoder, and the project's npm dependencies installed.
 
 ```sh
 blender --background --disable-autoexec \
@@ -20,14 +20,16 @@ The renderer skips existing PNGs to resume an interrupted run. For an edited sce
 
 The outputs are the closed and exploded lossless posters at each density, content-hashed sheets under `public/media/private-label/hero/sheets/`, and `data/private-label-hero-motion.json`. The manifest records the source dimensions, all 241 sets of anchors and mobile centers, the crop and atlas offsets, and the sheet dimensions and filenames. The 1280- and 1920-pixel tiers carry up to four poses per sheet. The 3200-pixel tier carries up to two to limit decode memory. When replacing artwork, remove superseded hashed sheets after verifying the new manifest.
 
-The compact phone posters come from the 685 × 880 rectangle at (480, 78) in `bottle-open-1920.webp`. The poster generator exports 360-, 480- and 685-pixel AVIF and WebP files. Small screens up to 2× density receive the 480-pixel AVIF inline. The other phone sizes use responsive files, and the sheets start loading on the first scroll.
+The compact phone posters come from the 685 × 880 rectangle at (480, 78) in `bottle-open-1920.webp`. The poster generator exports 360-, 480- and 685-pixel AVIF and WebP files. Small screens up to 2× density receive the 480-pixel AVIF inline. The other phone sizes use responsive files. The phone keeps this poster visible until the first scroll.
 
 Use `--mode preview` or `--mode draft` to render the complete original scene with background and callouts. `--mode build` prepares an edited scene from the original supplier file and requires Source Serif 4 and Lexend Deca in the scratch directory. The committed edited scene already contains the fonts.
 
 ## Browser behavior
 
-The figure selects the smallest available tier that covers its projected artwork width at the current device pixel ratio. Scroll selects the nearest authored pose. The loader gives the first sheet and distant jumps priority. During continuous scrolling it prefetches in the direction of travel and keeps recently shown sheets for reversal. The 3200-pixel tier decodes in up to four browser workers. Decoded sheets and reservations share a 64 MiB budget at 1280 and 1920 pixels, or 112 MiB at 3200 pixels. The last displayed sheet can stay alive during a cold jump or density change. In-flight browser decoding and the bottle-sized canvas also use memory.
+The figure selects the smallest tier that covers its projected artwork width at the current pixel density. Each tier includes two silent H.264 clips. The small clip contains every fourth Blender pose, giving it 61 positions across the entire scroll. The complete clip contains all 241 poses. Both store the trimmed bottle at the selected resolution. Their filenames, sample stride and frame rate live in the same manifest as the lossless sheets. To rebuild only the clips from the committed sheets, run `node scripts/encode-private-label-motion.mjs`.
 
-A single animation-frame callback paints the bottle and projects its SVG leaders and HTML labels from the same pose. During a continuous gesture it can show the newest requested pose that has finished decoding. A cold jump holds the last sharp pose until the requested sheet is ready. A required sheet failure releases the pin and reveals the exploded poster with all callouts. Desktop pins as the copy fades. Mobile scrubs in document flow. Reduced motion uses the exploded still immediately. The responsive poster loader serves the generated WebPs directly. The CMS exposes the marketing copy while the media, crop coordinates and projections stay fixed to the scene.
+The player fetches the small clip as the hero approaches the viewport. It also fetches the complete clip on desktop, or on the first scroll on a phone. Each download runs independently of which pose the user requests. A paused video element seeks inside each downloaded file. The player finishes an in-flight seek before starting the next one and draws the current bottle and its four callouts in the same display callback. The per-pixel matte restores glow coverage from the clip's red channel. Desktop pins as the copy fades. Mobile scrolls in document flow.
 
-Run `node --import tsx --test lib/hero-frame-sequence.test.ts`, `npm run lint` and `npm run build`. In browsers, check forward and reverse scrubbing, cold jumps, physical pixel density changes, pin release, keyboard focus, hash navigation, required-sheet failure and initial and live reduced motion.
+After the pose settles for 350 ms, the player can replace it with the matching lossless WebP. It keeps up to two decoded detail sheets. A failed detail request leaves motion available. Either clip can carry the animation if the other fails. When neither can play, the hero releases its pin and shows the exploded still. Reduced motion uses that still immediately. The CMS exposes the marketing copy while the media, crops and camera projections stay fixed to the scene.
+
+Run `node --import tsx --test lib/hero-frame-sequence.test.ts`, `npm run lint` and `npm run build`. In Chrome and Safari, start scrolling on a cold page before the full clip finishes. Check reversals, the transition to lossless detail, pin release, keyboard focus and live reduced-motion changes. Delay or block the complete clip to exercise the smaller clip independently.
