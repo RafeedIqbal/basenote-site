@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import test, { type TestContext } from "node:test";
 import { setImmediate } from "node:timers/promises";
 import { HeroFrameSequence, selectHeroTier, type HeroFrame, type HeroTier } from "./hero-frame-sequence.js";
-import type { HeroClip } from "./hero-motion-clip.js";
+import { openHeroClip, type HeroClip } from "./hero-motion-clip.js";
 
 function tier(width: number): HeroTier {
   return {
@@ -70,6 +70,45 @@ test("selects full-density artwork including the zoomed phone crop", () => {
   assert.equal(selectHeroTier(tiers, 634, 3), tiers[1]);
   assert.equal(selectHeroTier(tiers, 1600, 2), tiers[2]);
   assert.equal(selectHeroTier(tiers, 1000, 1), tiers[0]);
+});
+
+test("the opening pose performs a real seek and a recent reversal reuses its native frame", async (t) => {
+  const times: number[] = [];
+  let released = 0;
+  class Video extends EventTarget {
+    src = "";
+    videoWidth = 682;
+    videoHeight = 998;
+    canPlayType() { return "probably"; }
+    load() { if (this.src) queueMicrotask(() => this.dispatchEvent(new Event("loadeddata"))); }
+    removeAttribute() { this.src = ""; }
+    set currentTime(time: number) {
+      times.push(time);
+      queueMicrotask(() => this.dispatchEvent(new Event("seeked")));
+    }
+  }
+  const previous = Object.getOwnPropertyDescriptor(globalThis, "document");
+  const previousFrame = Object.getOwnPropertyDescriptor(globalThis, "VideoFrame");
+  Object.defineProperty(globalThis, "document", { configurable: true, value: { createElement: () => new Video() } });
+  class Frame { close() { released++; } }
+  Object.defineProperty(globalThis, "VideoFrame", { configurable: true, value: Frame });
+  t.after(() => {
+    if (previous) Object.defineProperty(globalThis, "document", previous);
+    else Reflect.deleteProperty(globalThis, "document");
+    if (previousFrame) Object.defineProperty(globalThis, "VideoFrame", previousFrame);
+    else Reflect.deleteProperty(globalThis, "VideoFrame");
+  });
+  t.mock.method(globalThis, "fetch", async () => new Response(new Blob()));
+  const clip = await openHeroClip("/motion.mp4", 30, new AbortController().signal, "low", true);
+  try {
+    await clip.seek(0);
+    await clip.seek(0);
+    await clip.seek(4);
+    await clip.seek(0);
+    assert.ok(clip.image instanceof Frame);
+    assert.deepEqual(times, [0.25 / 30, 4.25 / 30]);
+  } finally { clip.close(); }
+  assert.equal(released, 2);
 });
 
 test("an untouched phone primes once and leaves its poster on screen", async (t) => {

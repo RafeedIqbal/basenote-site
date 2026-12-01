@@ -8,6 +8,7 @@ import { usePrivateContent } from "./PrivateContent";
 import motion from "@/data/private-label-hero-motion.json";
 import { gsap, ScrollTrigger, useGSAP } from "@/lib/gsap";
 import { HeroFrameSequence, selectHeroTier, type HeroFrame } from "@/lib/hero-frame-sequence";
+import { createHeroRenderer } from "@/lib/hero-bottle-renderer";
 import { navigateToAnchor, scrollToPosition } from "@/lib/scroll";
 import common from "./PrivateLabel.module.css";
 import styles from "./PrivateLabelHero.module.css";
@@ -55,7 +56,6 @@ export default function PrivateLabelHero({ mobilePoster }: { mobilePoster: strin
     const svg = leaders.current;
     const list = labels.current;
     if (!section || !viewport || !figure || !surface || !heading || !buttons || !svg || !list) return;
-    const context = surface.getContext("2d", { alpha: true });
     const groups = Array.from(svg.querySelectorAll("g"));
     const paths = groups.map((group) => group.querySelector("path"));
     const dots = groups.map((group) => group.querySelector("circle"));
@@ -88,6 +88,7 @@ export default function PrivateLabelHero({ mobilePoster }: { mobilePoster: strin
       resume = null;
       const mobile = Boolean(match.conditions?.mobile);
       const reduced = Boolean(match.conditions?.reduced);
+      const renderer = reduced ? null : createHeroRenderer(surface);
       let disposed = false;
       let sequence: HeroFrameSequence | null = null;
       let trigger: ScrollTrigger | undefined;
@@ -107,7 +108,7 @@ export default function PrivateLabelHero({ mobilePoster }: { mobilePoster: strin
         if (!width || !height) return;
         const left = mobile ? width / 2 - frame.center * imageWidth : (width - imageWidth) / 2;
         const top = mobile ? height * 0.13 : (height - imageHeight) / 2;
-        if (image && context) {
+        if (image && renderer) {
           const crop = image.crop;
           const scale = imageWidth / image.sourceWidth;
           const ratio = Math.min(density, 1 / scale);
@@ -125,10 +126,7 @@ export default function PrivateLabelHero({ mobilePoster }: { mobilePoster: strin
           const originX = Math.floor(x * density) / density;
           const originY = Math.floor(y * density) / density;
           surface.style.transform = `translate3d(${originX}px, ${originY}px, 0)`;
-          context.setTransform(ratio, 0, 0, ratio, 0, 0);
-          context.clearRect(0, 0, backingWidth / ratio, backingHeight / ratio);
-          context.drawImage(image.image, crop.x, crop.y, crop.width, crop.height,
-            x - originX, y - originY, crop.width * scale, crop.height * scale);
+          renderer.draw(image, (x - originX) * ratio, (y - originY) * ratio, crop.width * scale * ratio, crop.height * scale * ratio);
         }
         // Every leader uses camera-projected coordinates from this exact frame.
         content.callouts.forEach((callout, i) => {
@@ -206,7 +204,8 @@ export default function PrivateLabelHero({ mobilePoster }: { mobilePoster: strin
         ScrollTrigger.refresh();
       };
 
-      section.dataset.heroStatic = String(reduced || !context);
+      surface.addEventListener("webglcontextlost", showStatic);
+      section.dataset.heroStatic = String(reduced || !renderer);
       if (openSource.current) openSource.current.media = staticView() ? "all" : openMedia;
       measure();
 
@@ -329,7 +328,9 @@ export default function PrivateLabelHero({ mobilePoster }: { mobilePoster: strin
         cancelAnimationFrame(resizeFrame);
         resize.disconnect();
         densityQuery.removeEventListener("change", densityChanged);
+        surface.removeEventListener("webglcontextlost", showStatic);
         sequence?.dispose();
+        renderer?.dispose();
         trigger?.kill(true);
         activeTrigger = undefined;
         restoreCopy();
@@ -384,12 +385,6 @@ export default function PrivateLabelHero({ mobilePoster }: { mobilePoster: strin
           </picture>
           <canvas ref={canvas} className={styles.canvas} aria-hidden="true" />
           <svg ref={leaders} className={styles.leaders} viewBox="0 0 1920 1080" aria-hidden="true">
-            <defs>
-              <filter id="private-label-bottle-alpha" x="0" y="0" width="100%" height="100%" colorInterpolationFilters="sRGB">
-                <feColorMatrix values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  -1 0 0 0 1" result="unusedCoverage" />
-                <feComposite in="SourceGraphic" in2="unusedCoverage" operator="arithmetic" k2="1" k3="-1" />
-              </filter>
-            </defs>
             {content.callouts.map((callout) => (
               <g key={callout.id}>
                 <path pathLength="1" strokeDasharray="1" />

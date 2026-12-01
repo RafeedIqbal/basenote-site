@@ -8,7 +8,7 @@ export type HeroTier = {
   clips: { fps: number; stride: number; overview: string; complete: string };
 };
 export type HeroFrame = {
-  image: CanvasImageSource; crop: Crop; sourceWidth: number; source: "overview" | "motion" | "lossless";
+  image: HTMLVideoElement | ImageBitmap | VideoFrame; crop: Crop; sourceWidth: number; source: "overview" | "motion" | "lossless";
 };
 
 export function selectHeroTier<T extends { width: number }>(tiers: T[], artworkWidth: number, pixelRatio: number) {
@@ -18,7 +18,7 @@ export function selectHeroTier<T extends { width: number }>(tiers: T[], artworkW
 async function openSheet(url: string, sheet: Sheet, signal: AbortSignal) {
   const response = await fetch(url, { signal, cache: "force-cache", priority: "low" });
   if (!response.ok) throw new Error("Bottle detail unavailable");
-  const image = await createImageBitmap(await response.blob());
+  const image = await createImageBitmap(await response.blob(), { premultiplyAlpha: "premultiply" });
   if (image.width !== sheet.width || image.height !== sheet.height || signal.aborted) {
     image.close();
     throw new Error("Bottle detail expired");
@@ -122,7 +122,7 @@ export class HeroFrameSequence {
     generation.addEventListener("abort", stop, { once: true });
     this.loading.add(kind);
     void this.load.clip(this.basePath + "/" + this.tier.clips[kind], this.tier.clips.fps, controller.signal,
-      kind === "overview" ? "high" : "low").then((clip) => {
+      kind === "overview" ? "high" : "low", kind === "complete").then((clip) => {
       if (generation.aborted || controller.signal.aborted) {
         clip.close();
         if (!generation.aborted) this.failClip(kind);
@@ -221,7 +221,7 @@ export class HeroFrameSequence {
     this.drive();
   }
 
-  private paint(index: number, image: CanvasImageSource, source: HeroFrame["source"]) {
+  private paint(index: number, image: HeroFrame["image"], source: HeroFrame["source"]) {
     if (!this.shouldPaint(index, source)) return;
     const perSheet = this.tier.posesPerSheet;
     const crop = this.tier.sheets[Math.floor(index / perSheet)].poses[index % perSheet];

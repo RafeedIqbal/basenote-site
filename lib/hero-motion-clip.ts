@@ -1,5 +1,5 @@
 export type HeroClip = {
-  image: HTMLVideoElement;
+  image: HTMLVideoElement | VideoFrame;
   seek: (sample: number) => Promise<void>;
   close: () => void;
 };
@@ -25,7 +25,7 @@ function mediaEvent(video: HTMLVideoElement, event: "loadeddata" | "seeked", sig
   });
 }
 
-export async function openHeroClip(url: string, fps: number, signal: AbortSignal, priority: RequestPriority): Promise<HeroClip> {
+export async function openHeroClip(url: string, fps: number, signal: AbortSignal, priority: RequestPriority, cacheReversals = false): Promise<HeroClip> {
   const video = document.createElement("video");
   if (!video.canPlayType("video/mp4")) throw new Error("H.264 unavailable");
   const response = await fetch(url, { signal, priority, cache: "force-cache" });
@@ -33,10 +33,13 @@ export async function openHeroClip(url: string, fps: number, signal: AbortSignal
   const blob = await response.blob();
   signal.throwIfAborted();
   const src = URL.createObjectURL(blob);
+  const recent = new Map<number, VideoFrame>();
   video.muted = true;
   video.playsInline = true;
   video.preload = "auto";
   const close = () => {
+    for (const frame of recent.values()) frame.close();
+    recent.clear();
     video.removeAttribute("src");
     video.load();
     URL.revokeObjectURL(src);
@@ -47,14 +50,41 @@ export async function openHeroClip(url: string, fps: number, signal: AbortSignal
     close();
     throw error;
   }
-  let at = 0;
+  // Safari can fire loadeddata before the starting sample can be painted.
+  // Seek explicitly even for the opening pose.
+  let at = -1;
+  let image: HTMLVideoElement | VideoFrame = video;
+  // Retain native decoder frames for quick reversals. Budget as RGBA even
+  // when the decoder holds a smaller YUV surface.
+  let capacity = cacheReversals && typeof VideoFrame === "function"
+    ? Math.min(12, Math.floor(24 * 1024 * 1024 / (video.videoWidth * video.videoHeight * 4)))
+    : 0;
   return {
-    image: video, close,
+    get image() { return image; },
+    close,
     async seek(sample) {
       if (sample === at) return;
+      const cached = recent.get(sample);
+      if (cached) {
+        recent.delete(sample);
+        recent.set(sample, cached);
+        image = cached;
+        at = sample;
+        return;
+      }
       // Seek inside the sample. At an exact timestamp some decoders round to its predecessor.
       await mediaEvent(video, "seeked", signal, () => { video.currentTime = (sample + 0.25) / fps; });
+      image = video;
       at = sample;
+      if (capacity) {
+        if (recent.size === capacity) {
+          const oldest = recent.keys().next().value!;
+          recent.get(oldest)!.close();
+          recent.delete(oldest);
+        }
+        try { recent.set(sample, new VideoFrame(video)); }
+        catch { capacity = 0; }
+      }
     },
   };
 }
