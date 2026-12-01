@@ -1,4 +1,5 @@
 import Link from "next/link";
+import mobilePoster from "@/data/private-label-mobile-poster.json";
 import OfferIdentity from "@/components/site/OfferIdentity";
 import { privateLabelArticle as original } from "@/data/site-content";
 import { getPage, findArticle, getArticles } from "@/lib/cms/public";
@@ -20,7 +21,7 @@ export default async function PrivateLabelPage() {
   const slides = content.portfolio.slides.map(slide => slide.caseStudy && !articles.some(a => a.path === slide.caseStudy?.href) ? { ...slide, caseStudy: undefined } : slide);
   return (
     <SiteFrame className={styles.page} footer={<PrivateLabelClosing />}>
-      <PrivateLabelHero />
+      <PrivateLabelHero mobilePoster={mobilePoster} />
       <section className={styles.section} aria-labelledby="manufacturing-intro">
         <div className={styles.sectionHeading}>
           <OfferIdentity page="private-label" title={content.manufacturing.title} description={content.manufacturing.description} />
