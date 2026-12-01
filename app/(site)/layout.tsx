@@ -21,12 +21,14 @@ const sourceSerif = Source_Serif_4({
 });
 
 const lexendDeca = Lexend_Deca({
+  preload: false,
   subsets: ["latin"],
   display: "swap",
   variable: "--font-body"
 });
 
 const spaceMono = Space_Mono({
+  preload: false,
   subsets: ["latin"],
   display: "swap",
   weight: ["400", "700"],

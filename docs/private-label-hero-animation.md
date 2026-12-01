@@ -8,7 +8,7 @@
 - `components/private-label/PrivateLabelHero.tsx` coordinates canvas painting, SVG leaders, responsive cropping and scroll behavior. `lib/hero-frame-sequence.ts` loads the sprite and nearby detail frames.
 - Deliverables are in `public/media/private-label/hero/`: 121 desktop and mobile WebPs, closed/open stills, and `scrub-preview.webp`. Sprite tiles are 320×180 in 11 columns; keep encoder geometry and content configuration aligned.
 
-The mobile first-paint posters remove transparent margins from the open 1920×1080 still. Their source rectangle starts at (480, 78) and measures 685×880 pixels. Export AVIF and WebP at widths 360 and 685. The mobile poster CSS places this rectangle in the original animation coordinate system. On mobile the frame sequence begins loading when the visitor scrolls.
+The mobile first-paint posters remove transparent margins from the open 1920×1080 still. Their source rectangle starts at (480, 78) and measures 685×880 pixels. Export AVIF and WebP at widths 360, 480 and 685. The mobile poster CSS places this rectangle in the original animation coordinate system. On mobile the frame sequence begins loading when the visitor scrolls.
 
 Scroll position selects the nearest original pose; the bottle, anchors and crop use that same pose. Preserve whole-frame rendering without blending or delayed settling. Repeated updates within a pose should skip painting, and canvas resolution should not exceed the source.
 

@@ -16,7 +16,7 @@ const closedPosterSizes = "(max-width: 859px) 100vw, 1440px";
 const openPosterSizes = "(max-width: 584px) 174vw, (max-width: 859px) 972px, 1440px";
 const openMedia = "(min-width: 860px) and (prefers-reduced-motion: reduce)";
 const mobilePosterSizes = "(max-width: 584px) 62vw, 347px";
-const mobilePosters = (format: "avif" | "webp") => [360, 685].map(width => `/media/private-label/hero/bottle-open-mobile-${width}.${format} ${width}w`).join(", ");
+const mobilePosters = (format: "avif" | "webp") => [360, 480, 685].map(width => `/media/private-label/hero/bottle-open-mobile-${width}.${format} ${width}w`).join(", ");
 
 const lastFrame = motion.frames.length - 1;
 
@@ -302,9 +302,9 @@ export default function PrivateLabelHero() {
 
   return (
     <section id="hero" ref={root} className={styles.hero} aria-labelledby="private-label-title">
-      <link rel="preload" as="image" imageSrcSet={closedPoster.srcSet} imageSizes={closedPosterSizes} fetchPriority="high" media="(min-width: 860px) and (prefers-reduced-motion: no-preference)" />
-      <link rel="preload" as="image" type="image/avif" imageSrcSet={mobilePosters("avif")} imageSizes={mobilePosterSizes} fetchPriority="high" media="(max-width: 859px)" />
-      <link rel="preload" as="image" imageSrcSet={openPoster.srcSet} imageSizes={openPosterSizes} fetchPriority="high" media={openMedia} />
+      <link rel="preload" as="image" href={closedPoster.src} imageSrcSet={closedPoster.srcSet} imageSizes={closedPosterSizes} fetchPriority="high" media="(min-width: 860px) and (prefers-reduced-motion: no-preference)" />
+      <link rel="preload" as="image" href="/media/private-label/hero/bottle-open-mobile-480.avif" type="image/avif" imageSrcSet={mobilePosters("avif")} imageSizes={mobilePosterSizes} fetchPriority="high" media="(max-width: 859px)" />
+      <link rel="preload" as="image" href={openPoster.src} imageSrcSet={openPoster.srcSet} imageSizes={openPosterSizes} fetchPriority="high" media={openMedia} />
       <div ref={stage} className={styles.stage}>
         <div className={styles.background} aria-hidden="true" />
         <div ref={copy} className={styles.copy}>
