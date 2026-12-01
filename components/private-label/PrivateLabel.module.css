@@ -392,6 +392,9 @@
   .sectionHeading {
     margin-bottom: 32px;
   }
+  .manufacturingHeading {
+    flex-direction: column;
+  }
   .panelSummary {
     padding: 24px;
   }

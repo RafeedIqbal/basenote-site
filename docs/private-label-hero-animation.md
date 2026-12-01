@@ -1,44 +1,33 @@
-# Private label hero assets
+# Private label bottle animation
 
-## Source and runtime
+The editable Blender scene, complete-scene MP4 and PNG and packed font licences live in `output/bottle-animation/`. The website renders the bottle, glass grain, glow and lettering from that scene. The gradient background and four callouts are website layers so their placement can adapt to the viewport.
 
-- Editable scene: `output/bottle-animation/Basenote Bottle Animation.blend`. It contains separate `Hero Callouts` and `Hero Background` collections and packed fonts. Keep the adjacent Source Serif 4 and Lexend Deca font licences.
-- Preview: the adjacent MP4 and PNG show the complete scene. Website frames omit the rendered background and labels so CSS/SVG can adapt them to each viewport.
-- `data/private-label-hero-motion.json` stores projected anchors for 121 poses. Labels, mobile positions, asset paths and sprite geometry live in `privateLabel.hero` in `data/site-content.ts`.
-- `components/private-label/PrivateLabelHero.tsx` coordinates canvas painting, SVG leaders, responsive cropping and scroll behavior. `lib/hero-frame-sequence.ts` loads the sprite and nearby detail frames.
-- Deliverables are in `public/media/private-label/hero/`: 121 desktop and mobile WebPs, closed/open stills, and `scrub-preview.webp`. Sprite tiles are 320×180 in 11 columns; keep encoder geometry and content configuration aligned.
+## Regenerate the website assets
 
-The mobile first-paint posters remove transparent margins from the open 1920×1080 still. Their source rectangle starts at (480, 78) and measures 685×880 pixels. Run `node scripts/generate-private-label-posters.mjs` to export AVIF and WebP at widths 360, 480 and 685. Small screens up to 2× pixel density receive the 480-pixel AVIF in the initial HTML. Other sizes use the responsive image files. The generator writes both representations from the same still. The mobile poster CSS places this rectangle in the original animation coordinate system. On mobile the frame sequence begins loading when the visitor scrolls.
-
-Scroll position selects the nearest original pose; the bottle, anchors and crop use that same pose. Preserve whole-frame rendering without blending or delayed settling. Repeated updates within a pose should skip painting, and canvas resolution should not exceed the source.
-
-A single preview sprite makes all poses available first. Two background loaders fetch nearby detail and retain at most eight decoded detail frames. The preview remains usable if detail loading fails; an exploded still covers unavailable frames. Cancel downloads, decoding callbacks and animation work on teardown.
-
-Desktop pins while scrubbing; mobile scrubs without pinning. Reduced motion displays the exploded still. The four leaders identify lid/atomizer, fragrance oil, bottle/packaging, and branding/marketing. The background remains CSS in the private-label palette.
-
-## Regenerate from the edited scene
-
-Run from the repository root with Blender available:
+Run these commands from the repository root with Blender and the project's npm dependencies installed.
 
 ```sh
 blender --background --disable-autoexec \
   "output/bottle-animation/Basenote Bottle Animation.blend" \
-  --python scripts/prepare-private-label-hero.py -- --mode frames
+  --python-exit-code 1 --python scripts/prepare-private-label-hero.py -- --mode frames
 node scripts/encode-private-label-hero.mjs
+node scripts/generate-private-label-posters.mjs
 ```
 
-The renderer writes numbered PNGs to `/private/tmp/basenote-bottle-work/frames/`. The encoder requires exactly 121 frames and creates the web deliverables. It also accepts an alternate input directory as its positional argument.
+Blender renders 3200 × 1800 RGB PNG masters and writes normalized anchor and crop-center coordinates in `/private/tmp/basenote-bottle-work/masters-3200/`. Animation frames 2 through 242 evaluate the original scene at times 1, 1.5, 2, through 121. The 121 original poses occupy the even website indices. The website hides the scene's background and callout collections and uses the authored camera, materials and compositor.
 
-Use `--mode preview` to render the complete scene with labels/background, or `--mode draft` for three representative poses. These images go to `/private/tmp/basenote-bottle-work/preview/`.
+The renderer skips existing PNGs to resume an interrupted run. For an edited scene, use a fresh directory with `--mode frames --output /path/to/masters`, then pass that directory to the Node encoder. The encoder derives each tier's uncompressed RGBA reference from the master, recovering the existing glow coverage from the black render. It resizes once for the smaller tiers. Each sheet trims transparent margins and includes a gutter around each crop. Before publishing the manifest, the encoder decodes every written WebP, reconstructs the full canvas for every pose and checks all RGBA bytes against the reference.
 
-`--mode build` is for the original supplied scene, not for re-rendering the edited scene. It expects `SourceSerif4.ttf` and `LexendDeca.ttf` in the scratch directory, saves an edited copy under `output/bottle-animation/`, and writes the motion metadata. The edited scene can be rendered without those external font files.
+The outputs are the closed and exploded lossless posters at each density, content-hashed sheets under `public/media/private-label/hero/sheets/`, and `data/private-label-hero-motion.json`. The manifest records the source dimensions, all 241 sets of anchors and mobile centers, the crop and atlas offsets, and the sheet dimensions and filenames. The 1280- and 1920-pixel tiers carry up to four poses per sheet. The 3200-pixel tier carries up to two to limit decode memory. When replacing artwork, remove superseded hashed sheets after verifying the new manifest.
 
-To rebuild only the sprite from committed desktop WebPs:
+The compact phone posters come from the 685 × 880 rectangle at (480, 78) in `bottle-open-1920.webp`. The poster generator exports 360-, 480- and 685-pixel AVIF and WebP files. Small screens up to 2× density receive the 480-pixel AVIF inline. The other phone sizes use responsive files, and the sheets start loading on the first scroll.
 
-```sh
-node scripts/encode-private-label-hero.mjs --preview-only
-```
+Use `--mode preview` or `--mode draft` to render the complete original scene with background and callouts. `--mode build` prepares an edited scene from the original supplier file and requires Source Serif 4 and Lexend Deca in the scratch directory. The committed edited scene already contains the fonts.
 
-## Checks after asset changes
+## Browser behavior
 
-Run lint/build and the focused cases in `lib/hero-frame-sequence.test.ts` (compile the TypeScript files before running the Node test runner). Verify that the server actually serves the generated frames, then check forward/reverse scrubbing, crop/leader alignment, cold loading, blocked detail requests, fallback stills, desktop pin release, mobile layout, and initial/live reduced motion. Retain original-pose behavior when optimizing loading or rendering.
+The figure selects the smallest available tier that covers its projected artwork width at the current device pixel ratio. Scroll selects the nearest authored pose. The loader gives the first sheet and distant jumps priority. During continuous scrolling it prefetches in the direction of travel and keeps recently shown sheets for reversal. The 3200-pixel tier decodes in up to four browser workers. Decoded sheets and reservations share a 64 MiB budget at 1280 and 1920 pixels, or 112 MiB at 3200 pixels. The last displayed sheet can stay alive during a cold jump or density change. In-flight browser decoding and the bottle-sized canvas also use memory.
+
+A single animation-frame callback paints the bottle and projects its SVG leaders and HTML labels from the same pose. During a continuous gesture it can show the newest requested pose that has finished decoding. A cold jump holds the last sharp pose until the requested sheet is ready. A required sheet failure releases the pin and reveals the exploded poster with all callouts. Desktop pins as the copy fades. Mobile scrubs in document flow. Reduced motion uses the exploded still immediately. The responsive poster loader serves the generated WebPs directly. The CMS exposes the marketing copy while the media, crop coordinates and projections stay fixed to the scene.
+
+Run `node --import tsx --test lib/hero-frame-sequence.test.ts`, `npm run lint` and `npm run build`. In browsers, check forward and reverse scrubbing, cold jumps, physical pixel density changes, pin release, keyboard focus, hash navigation, required-sheet failure and initial and live reduced motion.

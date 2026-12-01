@@ -1,164 +1,213 @@
 import assert from "node:assert/strict";
-import { setImmediate } from "node:timers/promises";
 import test, { type TestContext } from "node:test";
-import { HeroFrameSequence, type HeroFrame } from "./hero-frame-sequence.js";
+import { setImmediate } from "node:timers/promises";
+import { HeroFrameSequence, selectHeroTier, type HeroFrame, type HeroTier } from "./hero-frame-sequence.js";
 
-function setup(t: TestContext, previewFails = false) {
-  const response = (index: number, status: number) => ({
-    ok: status === 200,
-    blob: async () => ({ text: async () => String(index) }) as Blob,
-  }) as Response;
-  const originalFetch = globalThis.fetch;
-  const originalDecode = globalThis.createImageBitmap;
-  const originalImage = globalThis.Image;
-  const requests: { index: number; signal?: AbortSignal }[] = [];
-  const pending = new Map<number, (response: Response) => void>();
-  const bitmaps: { index: number; closed: boolean }[] = [];
-  const paints: { position: number; frame: HeroFrame }[] = [];
-  let errors = 0;
-  let decodeGate: { index: number; release: () => void } | undefined;
-  let blockDecode = -2;
-  globalThis.Image = class {
-    width = 3520;
-    height = 1980;
-    state = { index: -1, closed: false };
-    constructor() { bitmaps.push(this.state); }
-    set src(_value: string) { requests.push({ index: -1 }); }
-    async decode() { if (previewFails) throw new Error("Preview unavailable"); }
-    removeAttribute() { this.state.closed = true; }
-  } as unknown as typeof Image;
-  globalThis.fetch = (async (input, init) => {
-    const url = String(input);
-    if (url === "/preview.webp") {
-      requests.push({ index: -1, signal: init!.signal as AbortSignal });
-      return response(-1, previewFails ? 404 : 200);
-    }
-    const index = Number(url.match(/(\d+)\.webp$/)![1]);
-    requests.push({ index, signal: init!.signal as AbortSignal });
-    return new Promise<Response>((resolve) => pending.set(index, resolve));
-  }) as typeof fetch;
-  globalThis.createImageBitmap = (async (blob: Blob) => {
-    const index = Number(await blob.text());
-    const state = { index, closed: false };
-    bitmaps.push(state);
-    if (index === blockDecode) await new Promise<void>((release) => { decodeGate = { index, release }; });
-    return { width: index < 0 ? 3520 : 1280, height: index < 0 ? 1980 : 720, close: () => { state.closed = true; } };
-  }) as typeof createImageBitmap;
-  const sequence = new HeroFrameSequence("/desktop", 121, { image: "/preview.webp", width: 320, height: 180, columns: 11 },
-    (position, frame) => paints.push({ position, frame }),
-    () => { errors++; sequence.dispose(); });
-  t.after(() => {
-    sequence.dispose();
-    globalThis.fetch = originalFetch;
-    globalThis.createImageBitmap = originalDecode;
-    globalThis.Image = originalImage;
-  });
-  const respond = (index: number, status = 200) => {
-    const resolve = pending.get(index);
-    assert.ok(resolve, `No pending request for ${index}`);
-    pending.delete(index);
-    resolve(response(index, status));
-  };
-  return { sequence, requests, pending, bitmaps, paints, respond, errors: () => errors,
-    blockDecode: (index: number) => { blockDecode = index; },
-    releaseDecode: () => { assert.ok(decodeGate); decodeGate.release(); } };
+const count = 241;
+function makeTier(width: number, posesPerSheet: number, sheetSize = 100): HeroTier {
+  const sheets = Array.from({ length: Math.ceil(count / posesPerSheet) }, (_, i) => ({
+    file: width + "/" + i + ".webp", width: sheetSize, height: sheetSize,
+    poses: Array.from({ length: Math.min(posesPerSheet, count - i * posesPerSheet) }, (_, j) => ({
+      left: i, top: j, x: j * 10, y: 0, width: 8, height: 8,
+    })),
+  }));
+  return { width, posesPerSheet, sheets };
 }
 
-test("cold scrolling uses the preview immediately and never repaints a stale response", async (t) => {
-  const h = setup(t);
-  h.sequence.request(0);
-  assert.equal(h.requests.length, 0, "An offscreen hero should not fetch frames");
-  h.sequence.warm();
-  await setImmediate();
-  h.sequence.request(79.25);
-  assert.equal(h.paints.at(-1)!.position, 79);
-  assert.equal(h.paints.at(-1)!.frame.x, 640);
-  assert.equal(h.paints.at(-1)!.frame.preview, true);
-  h.respond(0);
-  await setImmediate();
-  assert.equal(h.paints.at(-1)!.position, 79);
-  assert.ok(h.requests.some(({ index }) => index === 79), "The new target takes priority");
-  h.sequence.request(19.75);
-  assert.equal(h.paints.at(-1)!.position, 20, "Reverse scrubbing is immediate too");
+function setup(t: TestContext, size = 100) {
+  const tiers = [makeTier(1280, 4, size), makeTier(1920, 4, size), makeTier(3200, 2, size)];
+  const pending: { key: string; signal: AbortSignal; resolve: (response: Response) => void }[] = [];
+  const bitmaps: { key: string; closed: number }[] = [];
+  const paints: { index: number; frame: HeroFrame }[] = [];
+  const callbacks = new Map<number, FrameRequestCallback>();
+  const original = {
+    fetch: globalThis.fetch, createImageBitmap: globalThis.createImageBitmap,
+    requestAnimationFrame: globalThis.requestAnimationFrame, cancelAnimationFrame: globalThis.cancelAnimationFrame,
+  };
+  let nextRaf = 0;
+  let blocked = "";
+  let release: (() => void) | undefined;
+  let errors = 0;
+  globalThis.fetch = (async (url, init) => {
+    const key = String(url).replace("/sheets/", "");
+    return new Promise<Response>((resolve) => pending.push({ key, signal: init!.signal as AbortSignal, resolve }));
+  }) as typeof fetch;
+  globalThis.createImageBitmap = (async (blob: Blob) => {
+    const key = await blob.text();
+    if (key === blocked) await new Promise<void>((done) => { release = done; });
+    const bitmap = { key, closed: 0 };
+    bitmaps.push(bitmap);
+    return { width: size, height: size, close: () => bitmap.closed++ };
+  }) as typeof createImageBitmap;
+  globalThis.requestAnimationFrame = (cb) => { callbacks.set(++nextRaf, cb); return nextRaf; };
+  globalThis.cancelAnimationFrame = (id) => { callbacks.delete(id); };
+  const sequence = new HeroFrameSequence("/sheets", count, tiers[0], (index, frame) => paints.push({ index, frame }),
+    () => { errors++; sequence.dispose(); });
+  t.after(() => { sequence.dispose(); Object.assign(globalThis, original); });
+  const respond = async (key: string, status = 200) => {
+    const i = pending.findIndex((request) => request.key === key && !request.signal.aborted);
+    assert.ok(i >= 0, "Expected a live request for " + key);
+    pending.splice(i, 1)[0].resolve(new Response(key, { status }));
+    await setImmediate();
+  };
+  const tick = () => {
+    const requests = [...callbacks.values()];
+    callbacks.clear();
+    for (const draw of requests) draw(16.7);
+  };
+  return { tiers, sequence, pending, bitmaps, paints, tick, respond, errors: () => errors,
+    block: (key: string) => { blocked = key; }, release: () => { assert.ok(release); release(); } };
+}
+
+test("density selection covers the projected artwork, including the zoomed mobile crop", () => {
+  const tiers = [makeTier(1280, 4), makeTier(1920, 4), makeTier(3200, 2)];
+  assert.equal(selectHeroTier(tiers, 1280, 1), tiers[0]);
+  assert.equal(selectHeroTier(tiers, 634, 3), tiers[1]);
+  assert.equal(selectHeroTier(tiers, 1440, 2), tiers[2]);
+  assert.equal(selectHeroTier(tiers, 1600, 3), tiers[2]);
 });
 
-test("momentum-sized movements show only source frames and skip unchanged poses", async (t) => {
+test("whole poses from a decoded sheet paint once per refresh in either direction", async (t) => {
   const h = setup(t);
   h.sequence.request(40.1);
-  h.sequence.warm();
-  await setImmediate();
-  h.respond(40);
-  await setImmediate();
-  assert.equal(h.paints.at(-1)!.frame.preview, false, "Detail does not wait for the neighboring pose");
-  const source40 = h.paints.at(-1)!.frame.image;
-  const paintCount = h.paints.length;
-  h.sequence.request(40.12);
+  assert.equal(h.pending.length, 0);
+  h.sequence.setActive(true);
+  assert.deepEqual(h.pending.map((r) => r.key), ["1280/10.webp"]);
+  await h.respond("1280/10.webp");
+  assert.ok(h.pending.some((r) => r.key === "1280/11.webp"));
+  assert.equal(h.paints.length, 0);
+  h.sequence.request(41.1);
+  h.sequence.request(41.5);
+  h.tick();
+  assert.equal(h.paints.length, 1);
+  assert.deepEqual(h.paints[0].frame.crop, h.tiers[0].sheets[10].poses[2]);
+  h.sequence.request(42.24);
+  h.tick();
+  assert.equal(h.paints.length, 1);
   h.sequence.request(40.49);
-  h.respond(41);
-  await setImmediate();
-  assert.equal(h.paints.length, paintCount, "Tiny scroll deltas and adjacent downloads do not repaint");
-  h.sequence.request(40.5);
-  assert.equal(h.paints.at(-1)!.position, 41);
-  assert.notEqual(h.paints.at(-1)!.frame.image, source40);
-  h.sequence.request(40.49);
-  assert.equal(h.paints.at(-1)!.position, 40);
-  assert.equal(h.paints.at(-1)!.frame.image, source40, "Reverse scrolling restores the original bitmap");
-  h.sequence.request(-0.6);
-  assert.equal(h.paints.at(-1)!.position, 0);
-  h.sequence.request(120.8);
-  assert.equal(h.paints.at(-1)!.position, 120);
-  assert.ok(h.paints.every(({ position }) => Number.isInteger(position)));
+  h.tick();
+  assert.deepEqual(h.paints.map((p) => p.index), [42, 40]);
+  assert.equal(h.paints[0].frame.image, h.paints[1].frame.image);
 });
 
-test("idle loading is bounded to the nearby poses and decoded cache stays small", async (t) => {
+test("a cold jump holds the sharp frame, aborts distant work and selects the latest target", async (t) => {
   const h = setup(t);
-  h.sequence.warm();
+  h.sequence.setActive(true);
+  await h.respond("1280/0.webp");
+  h.tick();
+  const stale = h.pending.find((r) => r.key === "1280/1.webp")!;
+  h.sequence.request(500);
+  assert.ok(stale.signal.aborted);
+  assert.deepEqual(h.pending.filter((r) => !r.signal.aborted).map((r) => r.key), ["1280/60.webp"]);
+  stale.resolve(new Response(stale.key));
   await setImmediate();
-  for (const position of [0, 20.5, 70.25]) {
-    h.sequence.request(position);
-    for (let turn = 0; h.pending.size && turn < 12; turn++) {
-      for (const index of [...h.pending.keys()]) h.respond(index);
-      await setImmediate();
+  h.tick();
+  assert.deepEqual(h.paints.map((p) => p.index), [0]);
+  await h.respond("1280/60.webp");
+  h.tick();
+  assert.equal(h.paints.at(-1)?.index, 240);
+  h.sequence.request(-10);
+  h.tick();
+  assert.equal(h.paints.at(-1)?.index, 0);
+  assert.equal(h.bitmaps.filter((b) => b.key === "1280/0.webp").length, 1);
+});
+
+test("a density change retains a drawable old pose until its new tier is ready", async (t) => {
+  const h = setup(t);
+  h.sequence.request(48);
+  h.sequence.setActive(true);
+  await h.respond("1280/12.webp");
+  h.tick();
+  h.sequence.setTier(h.tiers[2]);
+  h.tick();
+  assert.equal(h.paints.at(-1)?.frame.sourceWidth, 1280);
+  assert.equal(h.bitmaps[0].closed, 0);
+  await h.respond("3200/24.webp");
+  h.tick();
+  assert.equal(h.paints.at(-1)?.frame.sourceWidth, 3200);
+  assert.equal(h.bitmaps[0].closed, 1);
+});
+
+test("a late sheet can advance a continuous gesture but cannot move it back after a jump", async (t) => {
+  const h = setup(t);
+  h.sequence.setActive(true);
+  await h.respond("1280/0.webp");
+  h.tick();
+  for (const index of [4, 5, 7, 8, 9]) h.sequence.request(index);
+  await h.respond("1280/1.webp");
+  h.tick();
+  assert.equal(h.paints.at(-1)?.index, 7);
+  h.sequence.request(144);
+  h.tick();
+  assert.equal(h.paints.at(-1)?.index, 7);
+  await h.respond("1280/36.webp");
+  h.tick();
+  assert.equal(h.paints.at(-1)?.index, 144);
+});
+
+test("reversal loads the nearby backward poses and retains a bounded window", async (t) => {
+  const h = setup(t, 2048); // Each decoded test sheet accounts for 16 MiB.
+  h.sequence.setActive(true);
+  for (const index of [80, 76, 72, 68, 64]) {
+    h.sequence.request(index);
+    while (h.pending.some((r) => !r.signal.aborted)) {
+      await h.respond(h.pending.find((r) => !r.signal.aborted)!.key);
     }
-    assert.equal(h.pending.size, 0);
-    assert.ok(h.bitmaps.filter(({ closed }) => !closed).length <= 9, "Eight detail bitmaps plus the preview");
+    h.tick();
+    assert.ok(h.bitmaps.filter((bitmap) => !bitmap.closed).length <= 4);
   }
-  assert.ok(h.requests.length < 30, "Three poses should not download 121 images");
+  assert.ok(h.bitmaps.some((b) => b.key === "1280/15.webp" && !b.closed));
+  h.sequence.setActive(false);
+  h.sequence.request(200);
+  assert.equal(h.pending.filter((r) => !r.signal.aborted).length, 0);
+  h.sequence.setActive(true);
+  assert.ok(h.pending.some((r) => r.key === "1280/50.webp" && !r.signal.aborted));
 });
 
-test("detail failures retain preview scrubbing", async (t) => {
+test("a failed speculative sheet preserves motion until that sheet is required", async (t) => {
   const h = setup(t);
-  h.sequence.warm();
-  await setImmediate();
-  h.respond(0, 404);
-  await setImmediate();
-  h.sequence.request(100.3);
+  h.sequence.setActive(true);
+  await h.respond("1280/0.webp");
+  await h.respond("1280/1.webp", 404);
+  h.tick();
   assert.equal(h.errors(), 0);
-  assert.equal(h.paints.at(-1)!.position, 100);
-  assert.equal(h.paints.at(-1)!.frame.preview, true);
-});
-
-test("missing preview and required frame trigger the static fallback", async (t) => {
-  const h = setup(t, true);
-  h.sequence.warm();
-  await setImmediate();
-  h.respond(0, 404);
-  await setImmediate();
+  h.sequence.request(4);
   assert.equal(h.errors(), 1);
+  assert.ok(h.pending.every((r) => r.signal.aborted));
 });
 
-test("teardown aborts requests and closes a bitmap that finishes decoding late", async (t) => {
+test("short high-density reversals reuse the recently displayed sheets", async (t) => {
+  const h = setup(t, 1800);
+  h.sequence.setTier(h.tiers[2]);
+  h.sequence.request(144);
+  h.sequence.setActive(true);
+  let warmed = 0;
+  for (let pass = 0; pass < 4; pass++) {
+    for (const pose of [144, 146, 148, 146, 144, 142]) {
+      h.sequence.request(pose);
+      while (h.pending.some((r) => !r.signal.aborted)) {
+        await h.respond(h.pending.find((r) => !r.signal.aborted)!.key);
+      }
+      h.tick();
+      assert.equal(h.paints.at(-1)?.index, pose);
+    }
+    const decodes = h.bitmaps.filter((b) => [71, 72, 73, 74].some((i) => b.key === "3200/" + i + ".webp")).length;
+    if (pass === 0) warmed = decodes;
+    else assert.equal(decodes, warmed, "Reversing across the warm poses must not decode them again");
+  }
+});
+
+test("route teardown closes a late decode and cancels pending paints", async (t) => {
   const h = setup(t);
-  h.blockDecode(0);
-  h.sequence.warm();
-  await setImmediate();
-  h.respond(0);
-  await setImmediate();
-  const paintCount = h.paints.length;
+  h.sequence.setActive(true);
+  await h.respond("1280/0.webp");
+  h.block("1280/1.webp");
+  await h.respond("1280/1.webp");
   h.sequence.dispose();
-  h.releaseDecode();
+  h.release();
   await setImmediate();
-  assert.ok(h.requests.every(({ signal }) => !signal || signal.aborted));
-  assert.ok(h.bitmaps.every(({ closed }) => closed));
-  assert.equal(h.paints.length, paintCount);
+  h.tick();
+  assert.equal(h.paints.length, 0);
+  assert.ok(h.bitmaps.every((b) => b.closed === 1));
+  assert.ok(h.pending.every((r) => r.signal.aborted));
 });

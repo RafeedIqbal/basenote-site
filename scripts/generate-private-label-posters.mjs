@@ -3,7 +3,7 @@ import { fileURLToPath } from "node:url";
 import sharp from "sharp";
 
 const directory = new URL("../public/media/private-label/hero/", import.meta.url);
-const source = new URL("bottle-open.webp", directory);
+const source = new URL("bottle-open-1920.webp", directory);
 const crop = { left: 480, top: 78, width: 685, height: 880 };
 
 for (const width of [360, 480, 685]) {

@@ -1,65 +1,110 @@
-import { mkdir, readdir, stat } from "node:fs/promises";
-import { fileURLToPath } from "node:url";
+import { createHash } from "node:crypto";
+import { mkdir, readFile, readdir, rename, writeFile } from "node:fs/promises";
 import path from "node:path";
+import { fileURLToPath } from "node:url";
 import sharp from "sharp";
 
-const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
-const previewOnly = process.argv.includes("--preview-only");
-const source = process.argv.slice(2).find((argument) => !argument.startsWith("--")) ?? "/private/tmp/basenote-bottle-work/frames";
+const root = fileURLToPath(new URL("../", import.meta.url));
+const source = path.resolve(process.argv[2] ?? "/private/tmp/basenote-bottle-work/masters-3200");
 const destination = path.join(root, "public/media/private-label/hero");
+const webp = { lossless: true, exact: true, effort: 4 };
+const motion = JSON.parse(await readFile(path.join(source, "motion.json"), "utf8"));
+const count = motion.frames.length;
+const files = (await readdir(source)).filter((name) => /^pose-\d{4}\.png$/.test(name)).sort();
+if (motion.width !== 3200 || motion.height !== 1800 || count !== 241 || files.length !== count ||
+    files.some((name, index) => name !== "pose-" + String(index + 2).padStart(4, "0") + ".png")) {
+  throw new Error("Expected 241 camera samples and complete 3200px Blender renders pose-0002 through pose-0242.");
+}
 
-let bytes = 0;
-async function transparentRender(input, width) {
-  const { data, info } = await sharp(input).resize({ width }).blur(0.35).removeAlpha().raw().toBuffer({ resolveWithObject: true });
+async function makeReference(index, width) {
+  const input = sharp(path.join(source, files[index]));
+  const metadata = await input.metadata();
+  if (metadata.width !== motion.width || metadata.height !== motion.height) throw new Error("Incorrect master size: " + files[index]);
+  const { data, info } = await input.resize({ width }).removeAlpha().raw().toBuffer({ resolveWithObject: true });
   const rgba = Buffer.alloc(info.width * info.height * 4);
-  // Recover the glow's coverage from the black render, preserving warm edge
-  // colours. Real alpha avoids rectangular backdrops in isolated mobile layers.
-  for (let pixel = 0; pixel < info.width * info.height; pixel++) {
-    const sourceOffset = pixel * info.channels;
-    const offset = pixel * 4;
-    const alpha = Math.max(data[sourceOffset], data[sourceOffset + 1], data[sourceOffset + 2]);
-    // Remove near-black render dithering before unpremultiplication; otherwise
-    // imperceptible noise becomes high-entropy colour in transparent pixels.
-    if (alpha > 6) {
-      rgba[offset + 3] = Math.round((alpha - 6) * 255 / 249);
-      for (let channel = 0; channel < 3; channel++) {
-        rgba[offset + channel] = alpha < 20
-          ? [255, 173, 104][channel]
-          : Math.round(data[sourceOffset + channel] * 255 / alpha);
+  let xmin = width, ymin = info.height, xmax = -1, ymax = -1;
+  // Preserve the black-render glow's original coverage and low-alpha colours.
+  // The spatial resample is the only filter. The 3200px tier is native size.
+  for (let y = 0; y < info.height; y++) {
+    for (let x = 0; x < width; x++) {
+      const pixel = y * width + x;
+      const p = pixel * info.channels;
+      const a = Math.max(data[p], data[p + 1], data[p + 2]);
+      if (a <= 6) continue;
+      const out = pixel * 4;
+      rgba[out + 3] = Math.round((a - 6) * 255 / 249);
+      rgba[out] = a < 20 ? 255 : Math.round(data[p] * 255 / a);
+      rgba[out + 1] = a < 20 ? 173 : Math.round(data[p + 1] * 255 / a);
+      rgba[out + 2] = a < 20 ? 104 : Math.round(data[p + 2] * 255 / a);
+      xmin = Math.min(xmin, x); xmax = Math.max(xmax, x);
+      ymin = Math.min(ymin, y); ymax = Math.max(ymax, y);
+    }
+  }
+  if (xmax < 0) throw new Error("Empty bottle render: " + files[index]);
+  return { rgba, width, height: info.height, crop: { left: xmin, top: ymin, width: xmax - xmin + 1, height: ymax - ymin + 1 } };
+}
+
+function copyRect(input, stride, left, top, output, outputStride, x, y, width, height) {
+  for (let row = 0; row < height; row++) {
+    const start = ((top + row) * stride + left) * 4;
+    input.copy(output, ((y + row) * outputStride + x) * 4, start, start + width * 4);
+  }
+}
+
+async function encodeSheet(tier, start, references) {
+  // A transparent gutter keeps adjacent poses out of the canvas's sampling footprint.
+  const slotWidth = Math.max(...references.map((ref) => ref.crop.width)) + 2;
+  const slotHeight = Math.max(...references.map((ref) => ref.crop.height)) + 2;
+  const columns = Math.min(2, references.length);
+  const width = slotWidth * columns;
+  const height = slotHeight * Math.ceil(references.length / columns);
+  const pixels = Buffer.alloc(width * height * 4);
+  const poses = references.map(({ rgba, width: stride, crop }, i) => {
+    const x = (i % columns) * slotWidth + 1;
+    const y = Math.floor(i / columns) * slotHeight + 1;
+    copyRect(rgba, stride, crop.left, crop.top, pixels, width, x, y, crop.width, crop.height);
+    return { ...crop, x, y };
+  });
+  const encoded = await sharp(pixels, { raw: { width, height, channels: 4 } }).webp(webp).toBuffer();
+  const hash = createHash("sha256").update(encoded).digest("hex").slice(0, 12);
+  const file = String(tier) + "/" + String(start).padStart(3, "0") + "-" + hash + ".webp";
+  const target = path.join(destination, "sheets", file);
+  await writeFile(target, encoded);
+  // Decode the actual deliverable and reconstruct the entire source canvas,
+  // including transparent pixels outside each crop. Compare every RGBA byte.
+  const decoded = await sharp(target).ensureAlpha().raw().toBuffer();
+  for (const [i, pose] of poses.entries()) {
+    const ref = references[i];
+    const restored = Buffer.alloc(ref.rgba.length);
+    copyRect(decoded, width, pose.x, pose.y, restored, ref.width, pose.left, pose.top, pose.width, pose.height);
+    if (!restored.equals(ref.rgba)) throw new Error("Pixel mismatch in " + file + " at pose " + (start + i));
+  }
+  return { file, width, height, poses };
+}
+
+const tiers = [];
+for (const width of [1280, 1920, 3200]) {
+  // Use pairs on the densest displays to bound single-sheet decode memory.
+  const posesPerSheet = width === 3200 ? 2 : 4;
+  await mkdir(path.join(destination, "sheets", String(width)), { recursive: true });
+  const sheets = [];
+  for (let start = 0; start < count; start += posesPerSheet) {
+    const references = [];
+    for (let i = start; i < Math.min(count, start + posesPerSheet); i++) {
+      const ref = await makeReference(i, width);
+      references.push(ref);
+      if (i === 0 || i === count - 1) {
+        const suffix = width === motion.width ? "" : "-" + width;
+        const poster = path.join(destination, "bottle-" + (i === 0 ? "closed" : "open") + suffix + ".webp");
+        await sharp(ref.rgba, { raw: { width, height: ref.height, channels: 4 } }).webp(webp).toFile(poster);
+        if (!(await sharp(poster).ensureAlpha().raw().toBuffer()).equals(ref.rgba)) throw new Error("Pixel mismatch in " + poster);
       }
     }
+    sheets.push(await encodeSheet(width, start, references));
   }
-  return sharp(rgba, { raw: { width: info.width, height: info.height, channels: 4 } });
+  tiers.push({ width, posesPerSheet, sheets });
+  console.log(width + "px: verified all " + count + " poses in " + sheets.length + " lossless sheets.");
 }
-if (!previewOnly) {
-  const frames = (await readdir(source)).filter((name) => /^\d{3}\.png$/.test(name)).sort();
-  if (frames.length !== 121) throw new Error(`Expected 121 frames, found ${frames.length}`);
-  await mkdir(path.join(destination, "desktop"), { recursive: true });
-  await mkdir(path.join(destination, "mobile"), { recursive: true });
-  for (const name of frames) {
-    for (const [variant, width, quality] of [["desktop", 1280, 78], ["mobile", 800, 78]]) {
-      const file = path.join(destination, variant, name.replace(".png", ".webp"));
-      await (await transparentRender(path.join(source, name), width)).webp({ quality, alphaQuality: 80, effort: 5 }).toFile(file);
-      bytes += (await stat(file)).size;
-    }
-  }
-  for (const [name, sourceFrame] of [["closed", frames[0]], ["open", frames.at(-1)]]) {
-    await (await transparentRender(path.join(source, sourceFrame), 1920)).webp({ quality: 90, alphaQuality: 80, effort: 6 }).toFile(path.join(destination, `bottle-${name}.webp`));
-  }
-  console.log(`Encoded ${frames.length} frames in two sizes: ${(bytes / 1024 / 1024).toFixed(2)} MiB total.`);
-}
-
-// One small request makes every pose available before the full-size frames.
-// Keep these dimensions aligned with privateLabel.hero.preview.
-const tiles = [];
-for (let index = 0; index < 121; index++) {
-  tiles.push({
-    input: await sharp(path.join(destination, "desktop", `${String(index).padStart(3, "0")}.webp`)).resize(320, 180).png().toBuffer(),
-    left: (index % 11) * 320,
-    top: Math.floor(index / 11) * 180,
-  });
-}
-const preview = path.join(destination, "scrub-preview.webp");
-await sharp({ create: { width: 3520, height: 1980, channels: 4, background: { r: 0, g: 0, b: 0, alpha: 0 } } })
-  .composite(tiles).webp({ quality: 65, alphaQuality: 65, effort: 6 }).toFile(preview);
-console.log(`Preview sequence: ${((await stat(preview)).size / 1024).toFixed(0)} KiB.`);
+const manifest = path.join(root, "data/private-label-hero-motion.json");
+await writeFile(manifest + ".tmp", JSON.stringify({ ...motion, tiers }) + "\n");
+await rename(manifest + ".tmp", manifest);

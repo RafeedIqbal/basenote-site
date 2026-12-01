@@ -23,7 +23,7 @@ export default async function PrivateLabelPage() {
     <SiteFrame className={styles.page} footer={<PrivateLabelClosing />}>
       <PrivateLabelHero mobilePoster={mobilePoster} />
       <section className={styles.section} aria-labelledby="manufacturing-intro">
-        <div className={styles.sectionHeading}>
+        <div className={`${styles.sectionHeading} ${styles.manufacturingHeading}`}>
           <OfferIdentity page="private-label" title={content.manufacturing.title} description={content.manufacturing.description} />
           <h2 id="manufacturing-intro">{content.manufacturing.title}</h2>
           <p>{content.manufacturing.description}</p>

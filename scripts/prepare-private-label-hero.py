@@ -18,6 +18,8 @@ ROOT = Path(__file__).resolve().parents[1]
 OUTPUT = ROOT / "output/bottle-animation"
 SCRATCH = Path("/private/tmp/basenote-bottle-work")
 FRAME_COUNT = 121
+WEB_WIDTH = 3200
+WEB_HEIGHT = 1800
 CALLOUTS = [
     {"id": "cap", "label": "Lid and atomizer", "text": [0.685, 0.17], "end": [0.672, 0.17], "start": 0.50},
     {"id": "oil", "label": "Fragrance oil", "text": [0.71, 0.53], "end": [0.697, 0.53], "start": 0.62},
@@ -269,15 +271,10 @@ def build_scene():
         dot.data.materials.append(material)
         records.append((spec, poly, dot))
 
-    samples = []
     for frame in range(1, FRAME_COUNT + 1):
         scene.frame_set(frame)
         bpy.context.view_layer.update()
         anchors = anchor_points(scene)
-        body = projected_bounds(scene, "Bottle Outside")
-        label_bounds = projected_bounds(scene, "Label")
-        center = ((min(body[0], label_bounds[0]) + max(body[2], label_bounds[2])) / 2)
-        samples.append({"anchors": {name: [round(v, 5) for v in point] for name, point in anchors.items()}, "center": round(center, 5)})
         for spec, poly, dot in records:
             anchor = anchors[spec["id"]]
             end = spec["end"]
@@ -288,7 +285,6 @@ def build_scene():
             dot.location = camera_point(scene, *anchor)
             dot.keyframe_insert("location", frame=frame)
 
-    (ROOT / "data/private-label-hero-motion.json").write_text(json.dumps({"width": 1920, "height": 1080, "frames": samples}, separators=(",", ":")) + "\n")
     scene["hero_notes"] = "121 frames re-sampled from the supplied animation. Hero Callouts and Hero Background are independent layers. Web assets render the bottle only; matching SVG labels and CSS gradients remain responsive."
     # Remove only unused missing image references; no external textures are needed.
     for image in list(bpy.data.images):
@@ -300,16 +296,54 @@ def build_scene():
     return {"scene": str(OUTPUT / "Basenote Bottle Animation.blend"), "frames": FRAME_COUNT}
 
 
+def render_web(directory):
+    scene = bpy.context.scene
+    directory.mkdir(parents=True, exist_ok=True)
+    for name in ("Hero Background", "Hero Callouts"):
+        bpy.data.collections[name].hide_render = True
+    scene.render.resolution_x = WEB_WIDTH
+    scene.render.resolution_y = WEB_HEIGHT
+    scene.render.resolution_percentage = 100
+    scene.render.image_settings.media_type = "IMAGE"
+    scene.render.image_settings.file_format = "PNG"
+    scene.render.image_settings.color_mode = "RGB"
+    scene.render.use_motion_blur = False
+    # Blender's animation renderer evaluates frames 2..242 at scene times
+    # 1, 1.5, ..., 121. The same dependency graph supplies the screen anchors.
+    scene.render.frame_map_old = 1
+    scene.render.frame_map_new = 2
+    scene.frame_start = 2
+    scene.frame_end = FRAME_COUNT * 2
+    scene.frame_step = 1
+    samples = []
+    for frame in range(scene.frame_start, scene.frame_end + 1):
+        scene.frame_set(frame)
+        anchors = anchor_points(scene)
+        body = projected_bounds(scene, "Bottle Outside")
+        label = projected_bounds(scene, "Label")
+        center = (min(body[0], label[0]) + max(body[2], label[2])) / 2
+        samples.append({"center": round(center, 5), "anchors": {
+            key: [round(value, 5) for value in point] for key, point in anchors.items()
+        }})
+    (directory / "motion.json").write_text(json.dumps({
+        "width": WEB_WIDTH, "height": WEB_HEIGHT, "frames": samples,
+    }, separators=(",", ":")) + "\n")
+    scene.render.filepath = str(directory / "pose-####.png")
+    scene.render.use_overwrite = False
+    scene.render.use_placeholder = False
+    scene.frame_set(scene.frame_start)
+    bpy.ops.render.render(animation=True)
+
+
 def render(mode):
     scene = bpy.context.scene
     scene.render.image_settings.media_type = "IMAGE"
     scene.render.image_settings.file_format = "PNG"
     scene.render.image_settings.color_mode = "RGB"
-    scene.render.resolution_percentage = 100 if mode == "frames" else 50
-    visible = mode != "frames"
+    scene.render.resolution_percentage = 50
     for name in ("Hero Background", "Hero Callouts"):
-        bpy.data.collections[name].hide_render = not visible
-    directory = SCRATCH / ("frames" if mode == "frames" else "preview")
+        bpy.data.collections[name].hide_render = False
+    directory = SCRATCH / "preview"
     directory.mkdir(parents=True, exist_ok=True)
     frames = [1, 65, FRAME_COUNT] if mode == "draft" else range(1, FRAME_COUNT + 1)
     for frame in frames:
@@ -322,8 +356,11 @@ def render(mode):
 if __name__ == "__main__":
     parser = argparse.ArgumentParser()
     parser.add_argument("--mode", choices=["build", "draft", "frames", "preview"], default="build")
+    parser.add_argument("--output", type=Path, default=SCRATCH / "masters-3200")
     args = parser.parse_args(sys.argv[sys.argv.index("--") + 1:] if "--" in sys.argv else [])
     if args.mode == "build":
         print(json.dumps(build_scene()))
+    elif args.mode == "frames":
+        render_web(args.output.resolve())
     else:
         render(args.mode)

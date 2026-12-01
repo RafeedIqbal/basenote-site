@@ -1,19 +1,18 @@
 "use client";
 
-import Image, { getImageProps } from "next/image";
+import Image, { getImageProps, type ImageLoader } from "next/image";
 import Link from "next/link";
 import { useRef } from "react";
 import ArrowIcon from "@/components/site/ArrowIcon";
 import { usePrivateContent } from "./PrivateContent";
 import motion from "@/data/private-label-hero-motion.json";
 import { gsap, ScrollTrigger, useGSAP } from "@/lib/gsap";
-import { HeroFrameSequence, type HeroFrame } from "@/lib/hero-frame-sequence";
+import { HeroFrameSequence, selectHeroTier, type HeroFrame } from "@/lib/hero-frame-sequence";
 import { navigateToAnchor, scrollToPosition } from "@/lib/scroll";
 import common from "./PrivateLabel.module.css";
 import styles from "./PrivateLabelHero.module.css";
 
-const closedPosterSizes = "(max-width: 859px) 100vw, 1440px";
-const openPosterSizes = "(max-width: 584px) 174vw, (max-width: 859px) 972px, 1440px";
+const desktopPosterSizes = "(max-width: 1600px) 100vw, 1600px";
 const openMedia = "(min-width: 860px) and (prefers-reduced-motion: reduce)";
 const inlinePosterMedia = "(max-width: 480px) and (max-resolution: 2dppx)";
 const networkPosterMedia = "(min-width: 480.01px) and (max-width: 859px), (max-width: 480px) and (min-resolution: 2.001dppx)";
@@ -21,6 +20,17 @@ const mobilePosterSizes = "(max-width: 584px) 62vw, 347px";
 const mobilePosters = (format: "avif" | "webp") => [360, 480, 685].map(width => `/media/private-label/hero/bottle-open-mobile-${width}.${format} ${width}w`).join(", ");
 
 const lastFrame = motion.frames.length - 1;
+const canvasBounds = new Map(motion.tiers.map((tier) => {
+  const poses = tier.sheets.flatMap((sheet) => sheet.poses);
+  return [tier.width, {
+    width: Math.max(...poses.map((pose) => pose.width)),
+    height: Math.max(...poses.map((pose) => pose.height)),
+  }] as const;
+}));
+const posterLoader: ImageLoader = ({ src, width }) => {
+  const tier = selectHeroTier(motion.tiers, width, 1);
+  return tier.width === motion.width ? src : src.replace(/\.webp$/, `-${tier.width}.webp`);
+};
 
 export default function PrivateLabelHero({ mobilePoster }: { mobilePoster: string }) {
   const { privateLabel } = usePrivateContent();
@@ -83,37 +93,51 @@ export default function PrivateLabelHero({ mobilePoster }: { mobilePoster: strin
       let trigger: ScrollTrigger | undefined;
       let resizeFrame = 0;
       let current = reduced ? lastFrame : 0;
-      let painted: HeroFrame | null = null;
       let progress = 0;
       let size = { width: 0, height: 0 };
-      let warmed = false;
+      let imageWidth = 0;
+      let imageHeight = 0;
+      let density = window.devicePixelRatio || 1;
+      let tier = motion.tiers[0];
       const staticView = () => section.dataset.heroStatic === "true";
 
       const layout = (index: number, image?: HeroFrame | null) => {
         const frame = motion.frames[index];
         const { width, height } = size;
         if (!width || !height) return;
-        const imageHeight = mobile
-          ? height * 0.8
-          : Math.min(height, width * motion.height / motion.width);
-        const imageWidth = imageHeight * motion.width / motion.height;
         const left = mobile ? width / 2 - frame.center * imageWidth : (width - imageWidth) / 2;
         const top = mobile ? height * 0.13 : (height - imageHeight) / 2;
         if (image && context) {
-          context.clearRect(0, 0, width, height);
-          context.drawImage(image.image, image.x, image.y, image.width, image.height, left, top, imageWidth, imageHeight);
+          const crop = image.crop;
+          const scale = imageWidth / image.sourceWidth;
+          const ratio = Math.min(density, 1 / scale);
+          const bounds = canvasBounds.get(image.sourceWidth)!;
+          // Keep a stable bottle-sized backing store. Moving its origin on
+          // device pixels avoids resampling the transparent layer during scroll.
+          const backingWidth = Math.ceil(bounds.width * scale * ratio) + 2;
+          const backingHeight = Math.ceil(bounds.height * scale * ratio) + 2;
+          if (surface.width !== backingWidth) surface.width = backingWidth;
+          if (surface.height !== backingHeight) surface.height = backingHeight;
+          surface.style.width = `${backingWidth / ratio}px`;
+          surface.style.height = `${backingHeight / ratio}px`;
+          const x = left + crop.left * scale;
+          const y = top + crop.top * scale;
+          const originX = Math.floor(x * density) / density;
+          const originY = Math.floor(y * density) / density;
+          surface.style.transform = `translate3d(${originX}px, ${originY}px, 0)`;
+          context.setTransform(ratio, 0, 0, ratio, 0, 0);
+          context.clearRect(0, 0, backingWidth / ratio, backingHeight / ratio);
+          context.drawImage(image.image, crop.x, crop.y, crop.width, crop.height,
+            x - originX, y - originY, crop.width * scale, crop.height * scale);
         }
         // Every leader uses camera-projected coordinates from this exact frame.
         content.callouts.forEach((callout, i) => {
           const source = frame.anchors[callout.id];
           const anchor = [left + source[0] * imageWidth, top + source[1] * imageHeight];
-          const position = mobile ? callout.mobileText : callout.text;
           const endpoint = mobile ? callout.mobileEnd : callout.end;
           const end = mobile
             ? [endpoint[0] * width, endpoint[1] * height]
             : [left + endpoint[0] * imageWidth, top + endpoint[1] * imageHeight];
-          const x = mobile ? position[0] * width : left + position[0] * imageWidth;
-          const y = mobile ? position[1] * height : top + position[1] * imageHeight;
           const amount = reduced || staticView()
             ? 1
             : gsap.utils.clamp(0, 1, (index / lastFrame - callout.reveal) / 0.13);
@@ -128,24 +152,32 @@ export default function PrivateLabelHero({ mobilePoster }: { mobilePoster: strin
           dot?.setAttribute("cx", String(anchor[0]));
           dot?.setAttribute("cy", String(anchor[1]));
           group.style.opacity = String(amount);
-          items[i].style.left = `${x}px`;
-          items[i].style.top = `${y}px`;
           items[i].style.opacity = String(amount);
         });
       };
 
       const measure = () => {
         const rect = figure.getBoundingClientRect();
+        const pixelRatio = window.devicePixelRatio || 1;
+        if (rect.width === size.width && rect.height === size.height && density === pixelRatio) return;
         size = { width: rect.width, height: rect.height };
-        const imageWidth = mobile ? size.height * 0.8 * motion.width / motion.height : Math.min(size.width, size.height * motion.width / motion.height);
-        // The source has no extra detail above its native pixel width. Keep
-        // text/vector leaders sharp separately without oversizing the canvas.
-        const ratio = Math.min(window.devicePixelRatio || 1, 1.5, (mobile ? 800 : 1280) / Math.max(1, imageWidth));
-        surface.width = Math.round(size.width * ratio);
-        surface.height = Math.round(size.height * ratio);
-        context?.setTransform(ratio, 0, 0, ratio, 0, 0);
+        density = pixelRatio;
+        imageHeight = mobile ? size.height * 0.8 : Math.min(size.height, size.width * motion.height / motion.width);
+        imageWidth = imageHeight * motion.width / motion.height;
+        tier = selectHeroTier(motion.tiers, imageWidth, density);
         svg.setAttribute("viewBox", `0 0 ${size.width} ${size.height}`);
-        layout(current, painted);
+        content.callouts.forEach((callout, i) => {
+          const x = mobile ? callout.mobileText[0] * size.width : (size.width - imageWidth) / 2 + callout.text[0] * imageWidth;
+          const y = mobile ? callout.mobileText[1] * size.height : (size.height - imageHeight) / 2 + callout.text[1] * imageHeight;
+          items[i].style.left = `${x}px`;
+          items[i].style.top = `${y}px`;
+        });
+        if (sequence) {
+          sequence.setTier(tier);
+          sequence.redraw();
+        } else {
+          layout(current);
+        }
       };
 
       const restoreCopy = () => {
@@ -158,16 +190,19 @@ export default function PrivateLabelHero({ mobilePoster }: { mobilePoster: strin
         section.dataset.heroStatic = "true";
         if (openSource.current) openSource.current.media = "all";
         delete section.dataset.heroReady;
+        delete surface.dataset.frame;
+        delete surface.dataset.resolution;
         trigger?.kill(true);
         trigger = undefined;
         activeTrigger = undefined;
         sequence?.dispose();
         sequence = null;
-        painted = null;
         current = lastFrame;
         activeIndex = lastFrame;
         restoreCopy();
         measure();
+        layout(current);
+        ScrollTrigger.refresh();
       };
 
       section.dataset.heroStatic = String(reduced || !context || !window.createImageBitmap);
@@ -176,16 +211,15 @@ export default function PrivateLabelHero({ mobilePoster }: { mobilePoster: strin
 
       if (!staticView()) {
         sequence = new HeroFrameSequence(
-          `${content.frames}/${mobile ? "mobile" : "desktop"}`,
+          content.frames,
           motion.frames.length,
-          content.preview,
+          tier,
           (index, image) => {
             if (disposed) return;
             current = index;
             activeIndex = index;
-            painted = image;
             surface.dataset.frame = String(index);
-            surface.dataset.quality = image.preview ? "preview" : "detail";
+            surface.dataset.resolution = String(image.sourceWidth);
             section.dataset.heroReady = "true";
             layout(index, image);
             rememberPosition();
@@ -194,6 +228,7 @@ export default function PrivateLabelHero({ mobilePoster }: { mobilePoster: strin
         );
         const update = (value: number) => {
           progress = value;
+          if ((window.devicePixelRatio || 1) !== density) measure();
           if (!mobile) {
             const opacity = 1 - gsap.utils.clamp(0, 1, value / 0.24);
             heading.style.opacity = String(opacity);
@@ -220,20 +255,21 @@ export default function PrivateLabelHero({ mobilePoster }: { mobilePoster: strin
           },
         });
         activeTrigger = trigger;
-        // Do not fetch the full sequence for a deep hash entry until the hero is near.
-        const warm = () => {
-          if (warmed && !disposed) sequence?.warm();
+        // Reserve bandwidth for the phone poster until the first scroll.
+        let nearHero = false;
+        let canLoad = window.scrollY > 0 || (!mobile && document.readyState === "complete");
+        const startLoading = () => {
+          canLoad = true;
+          sequence?.setActive(nearHero);
         };
-        // The animation can start as soon as the visitor scrolls. Leave bandwidth
-        // for the visible poster and fonts on an untouched landing page.
-        if (!mobile) window.addEventListener("load", warm, { once: true });
-        window.addEventListener("scroll", warm, { passive: true });
+        if (!canLoad) {
+          if (!mobile) window.addEventListener("load", startLoading, { once: true });
+          window.addEventListener("scroll", startLoading, { passive: true, once: true });
+        }
         const observer = new IntersectionObserver(([entry]) => {
-          if (entry.isIntersecting && !warmed) {
-            warmed = true;
-            if ((!mobile && document.readyState === "complete") || window.scrollY > 0) warm();
-          }
-        }, { rootMargin: "300px" });
+          nearHero = entry.isIntersecting;
+          sequence?.setActive(nearHero && canLoad);
+        }, { rootMargin: "400px" });
         observer.observe(section);
         update(trigger.progress);
 
@@ -246,8 +282,8 @@ export default function PrivateLabelHero({ mobilePoster }: { mobilePoster: strin
         heading.addEventListener("focusin", focusCopy);
         match.add(() => () => {
           observer.disconnect();
-          window.removeEventListener("load", warm);
-          window.removeEventListener("scroll", warm);
+          window.removeEventListener("load", startLoading);
+          window.removeEventListener("scroll", startLoading);
           heading.removeEventListener("focusin", focusCopy);
         });
       } else {
@@ -276,17 +312,30 @@ export default function PrivateLabelHero({ mobilePoster }: { mobilePoster: strin
         resizeFrame = requestAnimationFrame(measure);
       });
       resize.observe(figure);
+      // Moving between displays can change pixel density without resizing the figure.
+      let densityQuery = window.matchMedia(`(resolution: ${density}dppx)`);
+      const densityChanged = () => {
+        densityQuery.removeEventListener("change", densityChanged);
+        measure();
+        densityQuery = window.matchMedia(`(resolution: ${density}dppx)`);
+        densityQuery.addEventListener("change", densityChanged);
+      };
+      densityQuery.addEventListener("change", densityChanged);
       return () => {
         disposed = true;
         cancelAnimationFrame(restoreFrame);
         cancelAnimationFrame(resizeFrame);
         resize.disconnect();
+        densityQuery.removeEventListener("change", densityChanged);
         sequence?.dispose();
         trigger?.kill(true);
         activeTrigger = undefined;
         restoreCopy();
         delete section.dataset.heroReady;
         delete section.dataset.heroStatic;
+        delete surface.dataset.frame;
+        delete surface.dataset.resolution;
+        surface.removeAttribute("style");
         items.forEach((item) => item.removeAttribute("style"));
         groups.forEach((group) => group.removeAttribute("style"));
       };
@@ -299,14 +348,14 @@ export default function PrivateLabelHero({ mobilePoster }: { mobilePoster: strin
   }, { scope: root });
 
   // The preload and picture use identical media rules so the first visible still loads once.
-  const closedPoster = getImageProps({ src: content.image, alt: "", fill: true, sizes: closedPosterSizes }).props;
-  const openPoster = getImageProps({ src: content.openImage, alt: "", fill: true, sizes: openPosterSizes }).props;
+  const closedPoster = getImageProps({ loader: posterLoader, src: content.image, alt: "", fill: true, sizes: desktopPosterSizes }).props;
+  const openPoster = getImageProps({ loader: posterLoader, src: content.openImage, alt: "", fill: true, sizes: desktopPosterSizes }).props;
 
   return (
     <section id="hero" ref={root} className={styles.hero} aria-labelledby="private-label-title">
-      <link rel="preload" as="image" href={closedPoster.src} imageSrcSet={closedPoster.srcSet} imageSizes={closedPosterSizes} fetchPriority="high" media="(min-width: 860px) and (prefers-reduced-motion: no-preference)" />
+      <link rel="preload" as="image" href={closedPoster.src} imageSrcSet={closedPoster.srcSet} imageSizes={desktopPosterSizes} fetchPriority="high" media="(min-width: 860px) and (prefers-reduced-motion: no-preference)" />
       <link rel="preload" as="image" href="/media/private-label/hero/bottle-open-mobile-480.avif" type="image/avif" imageSrcSet={mobilePosters("avif")} imageSizes={mobilePosterSizes} fetchPriority="high" media={networkPosterMedia} />
-      <link rel="preload" as="image" href={openPoster.src} imageSrcSet={openPoster.srcSet} imageSizes={openPosterSizes} fetchPriority="high" media={openMedia} />
+      <link rel="preload" as="image" href={openPoster.src} imageSrcSet={openPoster.srcSet} imageSizes={desktopPosterSizes} fetchPriority="high" media={openMedia} />
       <div ref={stage} className={styles.stage}>
         <div className={styles.background} aria-hidden="true" />
         <div ref={copy} className={styles.copy}>
@@ -327,8 +376,8 @@ export default function PrivateLabelHero({ mobilePoster }: { mobilePoster: strin
             <source media={inlinePosterMedia} type="image/avif" srcSet={mobilePoster} />
             <source media="(max-width: 859px)" type="image/avif" srcSet={mobilePosters("avif")} sizes={mobilePosterSizes} />
             <source media="(max-width: 859px)" srcSet={mobilePosters("webp")} sizes={mobilePosterSizes} />
-            <source ref={openSource} media={openMedia} srcSet={openPoster.srcSet} sizes={openPosterSizes} />
-            <Image className={styles.poster} src={content.image} alt="" fill sizes={closedPosterSizes} loading="eager" fetchPriority="high" />
+            <source ref={openSource} media={openMedia} srcSet={openPoster.srcSet} sizes={desktopPosterSizes} />
+            <Image loader={posterLoader} className={styles.poster} src={content.image} alt="" fill sizes={desktopPosterSizes} loading="eager" fetchPriority="high" />
           </picture>
           <canvas ref={canvas} className={styles.canvas} aria-hidden="true" />
           <svg ref={leaders} className={styles.leaders} viewBox="0 0 1920 1080" aria-hidden="true">
