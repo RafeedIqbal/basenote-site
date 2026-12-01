@@ -10,7 +10,7 @@ import {
   type CSSProperties,
   type KeyboardEvent,
 } from "react";
-import { usePrivateContent } from "./PrivateContent";
+import { usePrivateContent, usePrivateGuide } from "./PrivateContent";
 import type { GuideCatalogueItem } from "@/data/site-content";
 import styles from "./GuideCatalogue.module.css";
 
@@ -48,7 +48,8 @@ export default function GuideCatalogue({
   items: GuideCatalogueItem[];
   title: string;
 }) {
-  const { privateLabel, guide: content } = usePrivateContent();
+  const { privateLabel } = usePrivateContent();
+  const content = usePrivateGuide();
   const id = useId();
   const stage = useRef<HTMLDivElement>(null);
   const deck = useRef<HTMLUListElement>(null);

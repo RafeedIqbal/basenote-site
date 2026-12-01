@@ -1,4 +1,5 @@
 import Link from "next/link";
+import OfferIdentity from "@/components/site/OfferIdentity";
 import { privateLabelArticle as original } from "@/data/site-content";
 import { getPage, findArticle, getArticles } from "@/lib/cms/public";
 import { SiteFrame, FaqList } from "@/components/site/shared";
@@ -20,6 +21,14 @@ export default async function PrivateLabelPage() {
   return (
     <SiteFrame className={styles.page} footer={<PrivateLabelClosing />}>
       <PrivateLabelHero />
+      <section className={styles.section} aria-labelledby="manufacturing-intro">
+        <div className={styles.sectionHeading}>
+          <OfferIdentity page="private-label" title={content.manufacturing.title} description={content.manufacturing.description} />
+          <h2 id="manufacturing-intro">{content.manufacturing.title}</h2>
+          <p>{content.manufacturing.description}</p>
+          <Link className={styles.readingLink} href={content.manufacturing.oils.href}>{content.manufacturing.oils.label}</Link>
+        </div>
+      </section>
       <PortfolioCarousel {...content.portfolio} slides={slides} />
       <AudiencePanels />
       <CapabilityWheel />

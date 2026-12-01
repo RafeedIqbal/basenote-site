@@ -20,11 +20,15 @@ export default function WebglBackground() {
     if (!element) return;
     const preference = window.matchMedia("(prefers-reduced-motion: reduce)");
     let elapsedSeconds = 0;
+    let nearFooter = false;
+    let initialised = false;
+    let createdContext: WebGL2RenderingContext | null = null;
     let dispose = () => {};
     function configure() {
       dispose();
       setReady(false);
-      if (preference.matches || !element) return;
+      initialised = false;
+      if (!nearFooter || preference.matches || !element) return;
       const gl = element.getContext("webgl2", {
         alpha: false,
         antialias: false,
@@ -32,6 +36,7 @@ export default function WebglBackground() {
         powerPreference: "low-power",
       });
       if (!gl || gl.isContextLost()) return;
+      createdContext = gl;
       const shaders: WebGLShader[] = [];
       let program: WebGLProgram | null = null;
       let buffer: WebGLBuffer | null = null;
@@ -61,6 +66,7 @@ export default function WebglBackground() {
       function contextLost(event: Event) {
         event.preventDefault();
         setReady(false);
+        initialised = false;
         cleanup();
       }
       function updateRunning() {
@@ -153,24 +159,29 @@ export default function WebglBackground() {
         document.addEventListener("visibilitychange", updateRunning);
         element.addEventListener("webglcontextlost", contextLost);
         setReady(true);
+        initialised = true;
         dispose = cleanup;
       } catch {
         cleanup();
       }
     }
-    configure();
+    // Compiling the footer shader can stall the main thread during the first paint.
+    const near = new IntersectionObserver(([entry]) => {
+      nearFooter = entry.isIntersecting;
+      if (nearFooter && !initialised) configure();
+    }, { rootMargin: "240px" });
+    near.observe(element);
     preference.addEventListener("change", configure);
     element.addEventListener("webglcontextrestored", configure);
     return () => {
+      near.disconnect();
       preference.removeEventListener("change", configure);
       element.removeEventListener("webglcontextrestored", configure);
       dispose();
       // Defer context release so StrictMode can immediately set up the same canvas again.
       releaseTimer.current = window.setTimeout(
         () =>
-          element
-            .getContext("webgl2")
-            ?.getExtension("WEBGL_lose_context")
+          createdContext?.getExtension("WEBGL_lose_context")
             ?.loseContext(),
         0,
       );

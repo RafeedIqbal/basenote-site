@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import test, { type TestContext } from "node:test";
 import { JWT } from "google-auth-library";
+import nextHeaders from "next/headers";
 
 import { submitContactForm } from "@/app/actions/contact";
 import { submitPrivateLabelProject } from "@/app/actions/private-label-project";
@@ -452,4 +453,21 @@ test("Meta visitor identifiers require an explicit current advertising choice", 
     assert.deepEqual(visitorMatchFrom(cookies, new Headers({ "x-real-ip": "203.0.113.7", "user-agent": "Synthetic browser" })), { fbc: "", fbp: "", clientIp: "", userAgent: "" });
     assert.deepEqual(requested, [PRIVACY_COOKIE], "Tracking cookies must not be read before consent");
   }
+});
+
+test("analytics reports only an allowlisted offer after consent and confirmed delivery", async (t) => {
+  const h = setup(t);
+  const jar = { get: (name: string) => name === PRIVACY_COOKIE ? { name, value: "v1.10" } : undefined };
+  t.mock.method(nextHeaders, "cookies", async () => jar as Awaited<ReturnType<typeof nextHeaders.cookies>>);
+  t.mock.method(nextHeaders, "headers", async () => new Headers());
+  h.data.set("interest", "Perfume Websites");
+  h.data.set(FORM_HONEYPOT_FIELD, "automated submission");
+  assert.deepEqual(await submitContactForm(h.data), { success: true });
+  h.data.delete(FORM_HONEYPOT_FIELD);
+  assert.deepEqual(await submitContactForm(h.data), { success: true, analyticsInterest: "Perfume Websites" });
+  h.data.set(TURNSTILE_RESPONSE_FIELD, "second-fresh-token");
+  h.data.set("interest", "client@example.invalid");
+  assert.deepEqual(await submitContactForm(h.data), { success: true, analyticsInterest: "Other" });
+  h.data.set("email", "invalid");
+  assert.equal((await submitContactForm(h.data)).success, false);
 });

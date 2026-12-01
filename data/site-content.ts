@@ -1,3 +1,4 @@
+export { perfumeWebsites, wholesaleOils, factoryErp, type CommercialOffer } from "./commercial-offers";
 import guideOptions from "./private-label-options.json";
 import { alpacCasePath, blendArticle, starterArticle } from "./site-editorial";
 
@@ -44,7 +45,7 @@ export const contactDetails = {
 export const homePositioning = {
   title: "Launch a fragrance brand",
   intro: "Start with a scent idea, a retail counter or a factory floor.",
-  description: "Test your first perfume with the Fragrance Brand Starter Kit, plan private label production or find software for a blending bar or fragrance factory.",
+  description: "Choose a manufacturer for finished perfume, a partner for your online store or a supplier for fragrance oils. Our software supports the retail counter, the perfumer’s bench and the factory floor.",
   servicesTitle: "Fragrance products and services",
   servicesIntro: "Choose a starting point for your brand, shop or production team.",
 };
@@ -103,7 +104,7 @@ export const services: ServiceCard[] = [
   {
     accent: "red",
     eyebrow: "02",
-    title: "Private Label",
+    title: "Private label perfume manufacturing",
     description:
       "Your product, your brand — bottles, caps, packaging and bespoke fragrance, manufactured to spec in the UAE.",
     href: "/private-label",
@@ -119,11 +120,14 @@ export const services: ServiceCard[] = [
   {
     accent: "amber",
     eyebrow: "04",
-    title: "Alchemy Engine & Factory ERP",
+    title: "Alchemy Engine formulation software",
     description:
-      "Track stock, formula revisions and factory work orders. Fragrance houses can also enquire about a limited formulation AI pilot.",
+      "Develop fragrance directions from a brief, compare formula revisions and take selected samples to the bench with AI-assisted formulation software.",
     href: "/alchemy-engine",
   },
+  { accent: "sage", eyebrow: "05", title: "Perfume brand websites", description: "Commission a Shopify or bespoke perfume store. Explore the fragrance collection, release waitlist and bottle verification we built for ALPAC London.", href: "/perfume-brand-websites" },
+  { accent: "amber", eyebrow: "06", title: "Wholesale fragrance oils", description: "Source an oil or commission a bespoke scent. The minimum is 10 kg per oil, with a project timeline of 2–10 weeks.", href: "/wholesale-fragrance-oils" },
+  { accent: "blue", eyebrow: "07", title: "Custom factory ERP", description: "Connect formula revisions, material lots and production orders in an ERP scoped to your perfume factory.", href: "/perfume-manufacturing-erp" },
 ];
 
 export const audienceSegments = [
@@ -195,7 +199,7 @@ export const blendBars = [
 
 export const starterKit = {
   title: "Fragrance Brand Starter Kit",
-  description: "Develop a scent with our perfumer, show your audience the bottle and build a waitlist before you commit to a full production run.",
+  description: "Develop a scent with our perfumer and test demand with your own brand website and waitlist. Choose the digital kit or add a UK-made sample batch of 10–50 units. We quote both tiers individually.",
   metadata: "Launch a fragrance brand with perfumer sampling, a website, mockups and waitlist content. Compare the digital Starter Kit and the optional 10–50-unit UK sample batch.",
   tiers: [
     {
@@ -210,13 +214,14 @@ export const starterKit = {
     },
   ],
   pricing: "Both tiers are quoted individually. Tell us who you want to reach, the scent you have in mind and whether you want bottles for sampling.",
+  shop: { title: "Ready to sell through your own store?", description: "The kit gives your audience a place to join the waitlist. When you have stock to sell, commission a Shopify or bespoke e-commerce store as an upgrade or a standalone build.", href: "/perfume-brand-websites", label: "Explore perfume e-commerce websites" },
   nextTitle: "Ready for a production run?",
   nextDescription: "When your wear tests and waitlist give you the confidence to order stock, we can develop the finished bottle, packaging and fragrance through Private Label.",
 };
 
 export const blendEngine = {
-  title: "Perfume blending software for retailers",
-  description: "Turn a fragrance counter into an in-store perfume bar. Blend Engine guides staff and customers from a scent brief through smelling, refining and selecting a custom blend.",
+  title: "AI perfume blending software for retailers",
+  description: "Run an in-store perfume bar with Blend Engine. Its AI-assisted consultation helps staff turn scent preferences into options customers can smell, refine and send to production. The software is licensed per retail location.",
   metadata: "Run an in-store perfume bar with Blend Engine. Guide customers through scent preferences, compare custom blends and send each bottle to production.",
   features: [
     { title: "Guide the consultation", description: "Record a customer’s scent preferences and compare three suggested directions on blotters." },
@@ -226,19 +231,20 @@ export const blendEngine = {
 };
 
 export const alchemyEngine = {
-  title: "Factory ERP and fragrance formulation software",
-  description: "Manage materials, formula revisions and work orders in Factory ERP. For fragrance houses developing new scents, Alchemy Engine offers limited partner pilots of AI-assisted formulation.",
-  metadata: "Explore perfume manufacturing ERP for stock, sourcing, formula revisions and factory work orders, and enquire about a limited Alchemy Engine formulation AI pilot.",
-  pilot: { href: "/contact?interest=Alchemy%20Engine", label: "Enquire about a formulation AI pilot" },
+  title: "AI fragrance formulation software",
+  description: "Alchemy Engine helps perfumers and fragrance houses turn a scent brief into candidate formulas, compare revisions and record bench feedback. Enquire about a commercial implementation for your formulation team.",
+  metadata: "Explore commercial AI fragrance formulation software for perfumers and fragrance houses. Follow the brief, compare candidate formulas and evaluate revisions at the bench.",
+  enquiry: { href: "/contact?interest=Alchemy%20Engine", label: "Discuss Alchemy Engine" },
+  erp: { href: "/perfume-manufacturing-erp", label: "Explore perfume factory ERP" },
   stages: [
-    { title: "Formula", description: "Recipe revisions" },
-    { title: "Stock", description: "Material lots" },
-    { title: "Factory", description: "Work orders" },
+    { title: "Brief", description: "Amber woods for evening wear" },
+    { title: "Revision", description: "Compare two scent directions" },
+    { title: "Bench trial", description: "Record the dry-down" },
   ],
   features: [
-    { title: "Sourcing and stock", description: "Follow a material from supplier quotation to goods receipt, then check what is available for a project." },
-    { title: "Factory production", description: "Issue work orders, record which lots went to the filling site and follow progress through to readiness." },
-    { title: "Formulation AI pilots", description: "Bring a brief and an evaluation question. Your chemist can assess proposed directions and decide what to trial at the bench." },
+    { title: "Write the scent brief", description: "Define the wearer, intended use, references and materials your team wants to consider. In our example, the perfumer asks for a drier amber finish." },
+    { title: "Compare candidate directions", description: "Review the proposed formulas against the brief. A perfumer selects a revision to trial and records why that direction deserves time at the bench." },
+    { title: "Evaluate the physical sample", description: "Smell the trial, record the opening and dry-down, and use those observations to guide the next revision. An approved version can then enter the factory workflow." },
   ],
 };
 
@@ -291,7 +297,7 @@ export const homeFaqs: FaqItem[] = [
   {
     question: "Can I order fragrance oils without a full private label order?",
     answer:
-      "Yes. Wholesale fragrance oils are available independently. Contact us for pricing and volume options.",
+      "Yes. We source fragrance oils and create bespoke oils independently of a finished perfume order. The minimum is 10 kg per oil, and the project timeline is 2–10 weeks.",
   },
   {
     question: "How long does a private label order take?",
@@ -301,7 +307,7 @@ export const homeFaqs: FaqItem[] = [
   {
     question: "What’s the difference between Blend Engine and Alchemy Engine?",
     answer:
-      "Blend Engine helps retailers guide customers through an in-store perfume blending session. Factory ERP manages stock, sourcing and production. Alchemy Engine offers limited formulation AI pilots for chemists and fragrance houses.",
+      "Blend Engine helps retailers guide customers through an in-store perfume blending session. Factory ERP manages stock, sourcing and production. Alchemy Engine supports commercial AI-assisted formulation, revision comparison and bench review for perfumers and fragrance houses.",
   },
   {
     question: "Do you offer branding as a standalone service?",
@@ -311,7 +317,7 @@ export const homeFaqs: FaqItem[] = [
 ];
 
 const standaloneServices = [
-  { label: "Wholesale Oils", href: "/contact?interest=Fragrance%20Oils" },
+  { label: "Wholesale fragrance oils", href: "/wholesale-fragrance-oils" },
   { label: "Branding", href: "/contact?interest=Branding" },
   { label: "Consultancy", href: "/contact?interest=Consultancy" },
 ] as const satisfies readonly NavItem[];
@@ -330,11 +336,12 @@ export const footerGroups = [
     title: "Technology",
     links: [
       { label: "Blend Engine", href: "/blend-engine" },
-      { label: "Alchemy Engine & Factory ERP", href: "/alchemy-engine" },
+      { label: "Alchemy Engine", href: "/alchemy-engine" },
       {
-        label: "Website development",
-        href: "/contact?interest=Branding",
+        label: "Perfume brand websites",
+        href: "/perfume-brand-websites",
       },
+      { label: "Perfume manufacturing ERP", href: "/perfume-manufacturing-erp" },
     ],
   },
   {
@@ -470,7 +477,7 @@ export const privateLabelFaqs: FaqItem[] = [
   {
     question: "Can I order fragrance oils without a full private label order?",
     answer:
-      "Yes. Private Label is not the only way to work with Basenote. We can also supply fragrance oils separately where that is what you need.",
+      "Yes. We can source or create bespoke fragrance oils separately. The minimum is 10 kg per oil and the project timeline is 2–10 weeks.",
   },
 ];
 
@@ -819,7 +826,7 @@ export const caseStudies: PortfolioProject[] = privateLabel.portfolio.slides;
 export const homePage = {
   enquiry: { label: "Start a project", href: "/contact" },
   hero: {
-    introduction: "We create scents, design brands and manufacture perfume in the UAE. We also build software for retailers and perfumers.",
+    introduction: "We develop private label perfumes with our UAE manufacturing partner and build Shopify and bespoke stores for fragrance brands worldwide. We also supply fragrance oils and develop software for retailers, perfumers and factories.",
     image: {
       src: "/media/basenote-handoff/editorial-3.png",
       alt: "A glass perfume bottle on dark stone beside white blossoms and sample vials",

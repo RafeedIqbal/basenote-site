@@ -18,8 +18,8 @@ export async function readCopy(key: PageKey) {
   return result.docs[0]?.copy as TextValues | undefined ?? null;
 }
 export async function readPageKeys() {
-  const result = await read<Page>("pages", "limit=100&depth=0&select[key]=true");
-  return result.docs.map(page => page.key);
+  const result = await read<Page>("pages", "limit=100&depth=0&select[key]=true&select[updatedAt]=true");
+  return result.docs.map(({ key, updatedAt }) => ({ key, updatedAt }));
 }
 export async function readArticles() {
   const result = [];

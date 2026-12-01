@@ -1,6 +1,7 @@
 import { findArticle, getPage, pageMetadata } from "@/lib/cms/public";
 import Image from "next/image";
 import Link from "next/link";
+import OfferIdentity from "@/components/site/OfferIdentity";
 
 import { SiteFrame } from "@/components/site/shared";
 import styles from "@/components/site/Editorial.module.css";
@@ -15,6 +16,7 @@ export default async function Page() {
   return (
     <SiteFrame>
       <div className={styles.wrap}>
+        <OfferIdentity page="starter-kit" title={starterKit.title} description={starterKit.description} />
         <header className={`${styles.feature} ${styles.starterHero}`}>
           <div>
             <h1>{starterKit.title}</h1>
@@ -37,6 +39,11 @@ export default async function Page() {
           </div>
           <p>{starterKit.pricing}</p>
           {related && <Link href={related.path} className={styles.textLink}>{related.title}</Link>}
+        </section>
+        <section className={styles.kitSection}>
+          <h2>{starterKit.shop.title}</h2>
+          <p>{starterKit.shop.description}</p>
+          <Link href={starterKit.shop.href} className={styles.textLink}>{starterKit.shop.label}</Link>
         </section>
         <section className={styles.kitSection}>
           <h2>{starterKit.nextTitle}</h2>

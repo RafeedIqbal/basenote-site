@@ -25,6 +25,7 @@ export function createPageMetadata(page: PageMetadataInput | JournalArticle): Me
       absolute: pageTitle
     },
     description,
+    robots: { index: true, follow: true, googleBot: { "max-image-preview": "large" } },
     alternates: {
       canonical: path
     },
@@ -35,7 +36,7 @@ export function createPageMetadata(page: PageMetadataInput | JournalArticle): Me
       siteName: SITE_NAME,
       locale: "en_GB",
       ...(article
-        ? { type: "article", publishedTime: article.published, authors: [`${SITE_ORIGIN}/about`], section: article.topic }
+        ? { type: "article", publishedTime: article.published, modifiedTime: article.modified, authors: [`${SITE_ORIGIN}/about`], section: article.topic }
         : { type: "website" }),
       images: [image]
     },
@@ -65,7 +66,7 @@ export function createArticleStructuredData(article: JournalArticle) {
   const url = SITE_ORIGIN + article.path;
   const organisation = {
     "@type": "Organization", "@id": SITE_ORIGIN + "/#organization",
-    name: SITE_NAME, url: SITE_ORIGIN + "/about", logo: SITE_ORIGIN + SITE_LOGO
+    name: SITE_NAME, url: SITE_ORIGIN, logo: SITE_ORIGIN + SITE_LOGO
   };
   return {
     "@context": "https://schema.org",
@@ -74,7 +75,7 @@ export function createArticleStructuredData(article: JournalArticle) {
         "@type": article.path.startsWith("/blogs/") ? "BlogPosting" : "Article",
         "@id": url + "#article", url, mainEntityOfPage: url, inLanguage: "en-GB",
         headline: article.title, description: article.description, articleSection: article.topic,
-        datePublished: article.published, author: organisation, publisher: { "@id": organisation["@id"] },
+        datePublished: article.published, dateModified: article.modified, author: organisation, publisher: { "@id": organisation["@id"] },
         image: { "@type": "ImageObject", url: SITE_ORIGIN + article.image.src, width: article.image.width, height: article.image.height }
       },
       {
@@ -96,6 +97,8 @@ export function createSiteStructuredData(description: string = SITE_DESCRIPTION,
         "@id": `${SITE_ORIGIN}/#organization`,
         name: SITE_NAME,
         alternateName: SITE_SHORT_NAME,
+        legalName: "BASENOTE SOLUTIONS LTD",
+        identifier: { "@type": "PropertyValue", propertyID: "Companies House", value: "16514935" },
         url: SITE_ORIGIN,
         description,
         logo: {
@@ -105,7 +108,7 @@ export function createSiteStructuredData(description: string = SITE_DESCRIPTION,
           height: 512,
           caption: SITE_NAME
         },
-        sameAs: profiles.map((link) => link.href)
+        sameAs: [...profiles.map((link) => link.href), "https://find-and-update.company-information.service.gov.uk/company/16514935"]
       },
       {
         "@type": "WebSite",
@@ -114,7 +117,7 @@ export function createSiteStructuredData(description: string = SITE_DESCRIPTION,
         alternateName: SITE_SHORT_NAME,
         url: SITE_ORIGIN,
         description,
-        inLanguage: "en",
+        inLanguage: "en-GB",
         publisher: { "@id": `${SITE_ORIGIN}/#organization` }
       }
     ]

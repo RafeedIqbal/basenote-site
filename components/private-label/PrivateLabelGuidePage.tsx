@@ -5,7 +5,7 @@ import { useRef, useState, type ReactNode } from "react";
 import ArrowIcon from "@/components/site/ArrowIcon";
 import { ScrollTrigger, useGSAP } from "@/lib/gsap";
 import { navigateToAnchor } from "@/lib/scroll";
-import { usePrivateContent } from "./PrivateContent";
+import { usePrivateGuide } from "./PrivateContent";
 import type { PrivateLabelGuideChapter } from "@/data/site-content";
 import { Packaging, BottleAndCap } from "./GuideProductSections";
 import GuideProjectForm from "./GuideProjectForm";
@@ -25,7 +25,7 @@ function Chapter({
   chapter: PrivateLabelGuideChapter;
   children?: ReactNode;
 }) {
-  const { guide: content } = usePrivateContent();
+  const content = usePrivateGuide();
   return (
     <section
       id={chapter.id}
@@ -48,7 +48,7 @@ function Chapter({
 }
 
 function Fragrance() {
-  const { guide: content } = usePrivateContent();
+  const content = usePrivateGuide();
   return (
     <>
       <div className={styles.fragranceRoutes}>
@@ -77,7 +77,7 @@ function Fragrance() {
 }
 
 function Production() {
-  const { guide: content } = usePrivateContent();
+  const content = usePrivateGuide();
   return (
     <>
       <GuideProductionTimeline steps={content.production.steps} />
@@ -88,7 +88,7 @@ function Production() {
 }
 
 function MakeItReal() {
-  const { guide: content } = usePrivateContent();
+  const content = usePrivateGuide();
   const [formStarted, setFormStarted] = useState(false);
   return (
     <div>
@@ -117,7 +117,7 @@ function MakeItReal() {
 }
 
 function ChapterRail() {
-  const { guide: content } = usePrivateContent();
+  const content = usePrivateGuide();
   const root = useRef<HTMLElement>(null);
   const progress = useRef<HTMLProgressElement>(null);
   const [active, setActive] = useState(0);
@@ -202,7 +202,7 @@ function ChapterRail() {
 }
 
 export default function PrivateLabelGuidePage() {
-  const { guide: content } = usePrivateContent();
+  const content = usePrivateGuide();
   return (
     <>
       <header id="guide-intro" className={styles.cover} tabIndex={-1}>

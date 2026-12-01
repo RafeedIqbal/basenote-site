@@ -68,7 +68,14 @@ try {
   const { doc } = await json("/api/articles?draft=true", "POST", { section: "blogs", slug, title, topic: "Publishing check", description: title, introduction: title, published: new Date().toISOString(), cover: asset.id, sections: [{ heading: "Details", anchor: "details", paragraphs: "First paragraph.\n\nSecond paragraph." }], product: art.product, enquiry: art.enquiry, _status: "draft" });
   articleID = doc.id;
   assert.equal((await request(contentPath)).status, 404);
-  await json("/api/articles/" + articleID, "PATCH", { _status: "published" });
+  const future = new Date(Date.now() + 86400000).toISOString();
+  await json("/api/articles/" + articleID, "PATCH", { _status: "published", published: future });
+  assert.equal((await request(contentPath)).status, 404, "future article route");
+  const feed = await request("/api/articles?where[slug][equals]=" + slug);
+  assert.equal((await feed.json()).totalDocs, 0, "future article is private in REST");
+  assert.ok(!(await (await request("/sitemap.xml", { headers: { Cookie: cookie + "; " + bypass } })).text()).includes(contentPath), "signed-in previews cannot leak into sitemap");
+  await publicText("/blogs", title, false);
+  await json("/api/articles/" + articleID, "PATCH", { _status: "published", published: new Date().toISOString() });
   await publicText(contentPath, title, true);
   await publicText("/blogs", title, true);
   await publicText("/sitemap.xml", contentPath, true);

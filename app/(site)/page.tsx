@@ -4,7 +4,10 @@ import {
   createSiteStructuredData
 } from "@/lib/site";
 
-export const generateMetadata = () => pageMetadata("home");
+export const generateMetadata = async () => ({
+  ...await pageMetadata("home"),
+  verification: { other: { "msvalidate.01": "5A0968F5D5A5B371784E8CBC8BDFDCB2" } }
+});
 
 export default async function Page() {
   const [home, shared] = await Promise.all([getPage("home"), getPage("shared")]);

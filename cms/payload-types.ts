@@ -157,6 +157,9 @@ export interface Article {
   lockedPath?: boolean | null;
   topic: string;
   description: string;
+  /**
+   * Published articles become public on this date (UTC), within five minutes.
+   */
   published: string;
   cover: number | Media;
   coverAlt?: string | null;

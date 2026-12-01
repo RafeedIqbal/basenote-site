@@ -6,8 +6,6 @@ import DraftNotice from "@/components/cms/DraftNotice";
 import SmoothScroll from "@/components/SmoothScroll";
 import PrivacyChoices from "@/components/site/PrivacyChoices";
 import {
-  createPageMetadata,
-  SITE_DESCRIPTION,
   SITE_NAME,
   SITE_ORIGIN,
   SITE_THEME_COLOR,
@@ -23,12 +21,14 @@ const sourceSerif = Source_Serif_4({
 });
 
 const lexendDeca = Lexend_Deca({
+  preload: false,
   subsets: ["latin"],
   display: "swap",
   variable: "--font-body"
 });
 
 const spaceMono = Space_Mono({
+  preload: false,
   subsets: ["latin"],
   display: "swap",
   weight: ["400", "700"],
@@ -36,21 +36,11 @@ const spaceMono = Space_Mono({
 });
 
 export const metadata: Metadata = {
-  ...createPageMetadata({
-    title: SITE_TITLE,
-    description: SITE_DESCRIPTION,
-    path: "/"
-  }),
   metadataBase: new URL(SITE_ORIGIN),
   applicationName: SITE_NAME,
   title: {
     default: `${SITE_TITLE} | ${SITE_NAME}`,
     template: `%s | ${SITE_NAME}`
-  },
-  robots: {
-    index: true,
-    follow: true,
-    googleBot: { "max-image-preview": "large" }
   }
 };
 

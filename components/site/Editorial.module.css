@@ -178,3 +178,8 @@
   .contents { position: static; }
   .tiers { gap: 16px; }
 }
+
+.offerBreadcrumb { max-width: 1200px; margin-inline: auto; padding: 18px 0 0; font: 12px/1.5 var(--font-mono), monospace; }
+.offerBreadcrumb ol { margin: 0; padding: 0; list-style: none; display: flex; flex-wrap: wrap; gap: 8px; }
+.offerBreadcrumb li + li::before { content: "/"; margin-right: 8px; opacity: .65; }
+.offerBreadcrumb a { text-decoration: underline; text-underline-offset: .2em; }

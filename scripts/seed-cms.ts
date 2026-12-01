@@ -53,7 +53,7 @@ try {
       if (!cover) throw new Error("Missing cover for " + article.path);
       await client.create({ collection: "articles", context, data: {
         title: article.title, section: section === "blogs" ? "blogs" : "case-studies", slug, topic: article.topic, description: article.description,
-        position, introduction: article.introduction, published: article.published, cover, coverAlt: article.image.alt,
+        position, introduction: article.introduction, published: article.published + "T00:00:00.000Z", cover, coverAlt: article.image.alt,
         product: article.product, enquiry: article.enquiry, _status: "published",
         sections: article.sections.map(s => ({
           heading: s.heading, anchor: s.id, paragraphs: s.paragraphs.join("\n\n"), checklist: s.checklist?.join("\n"),
