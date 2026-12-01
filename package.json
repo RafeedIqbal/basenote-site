@@ -12,7 +12,8 @@
     "test:contact": "node scripts/test-contact.mjs",
     "cms": "payload",
     "cms:seed": "node --env-file-if-exists=.env --env-file-if-exists=.env.local --import tsx scripts/seed-cms.ts",
-    "test:cms": "node --env-file-if-exists=.env --env-file-if-exists=.env.local scripts/test-cms.mjs"
+    "test:cms": "node --env-file-if-exists=.env --env-file-if-exists=.env.local scripts/test-cms.mjs",
+    "cms:release-search": "node --import tsx scripts/release-search-content.mjs"
   },
   "dependencies": {
     "@gsap/react": "^2.1.0",

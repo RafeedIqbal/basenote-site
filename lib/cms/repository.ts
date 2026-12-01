@@ -34,6 +34,6 @@ export async function readArticles(draft: boolean) {
 
 export async function readPageKeys() {
   const client = await getPayload({ config });
-  const { docs } = await client.find({ collection: "pages", depth: 0, pagination: false, overrideAccess: false, select: { key: true } });
-  return docs.map(page => page.key);
+  const { docs } = await client.find({ collection: "pages", depth: 0, pagination: false, overrideAccess: false, select: { key: true, updatedAt: true } });
+  return docs.map(({ key, updatedAt }) => ({ key, updatedAt }));
 }

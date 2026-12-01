@@ -9,18 +9,8 @@ import { TURNSTILE_RESPONSE_FIELD } from "@/lib/turnstile-constants";
 
 import styles from "./InquiryForm.module.css";
 
-const interestOptions = [
-  "Starter Kit",
-  "Private Label",
-  "Branding",
-  "Fragrance Oils",
-  "Consultancy",
-  "Tech & AI Products",
-  "Blend Engine",
-  "Alchemy Engine",
-  "Factory ERP",
-  "Not Sure Yet"
-];
+import { enquiryInterests } from "@/lib/enquiry-interest";
+import { reportEnquiryEvent } from "@/lib/site-analytics";
 
 type InquiryFormProps = {
   defaultInterest?: string;
@@ -77,6 +67,7 @@ export default function InquiryForm({
         return;
       }
 
+      if (result.analyticsInterest) reportEnquiryEvent("generate_lead", result.analyticsInterest);
       formRef.current?.reset();
       setSubmitted(true);
     } catch (submitError) {
@@ -151,7 +142,7 @@ export default function InquiryForm({
               required
             >
               <option value="" disabled>Select one</option>
-              {interestOptions.map((option) => (
+              {enquiryInterests.map((option) => (
                 <option key={option} value={option}>{option}</option>
               ))}
             </select>

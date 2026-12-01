@@ -2,17 +2,18 @@
 
 import Link from "next/link";
 import { useEffect, useRef, useState, type FormEvent } from "react";
+import { reportEnquiryEvent } from "@/lib/site-analytics";
 import ArrowIcon from "@/components/site/ArrowIcon";
 import { submitPrivateLabelProject } from "@/app/actions/private-label-project";
 import FormGuardFields from "@/components/contact/FormGuardFields";
 import TurnstileField, { type TurnstileHandle } from "@/components/contact/TurnstileField";
 import { TURNSTILE_RESPONSE_FIELD } from "@/lib/turnstile-constants";
 import { privateLabelGuide as initial } from "@/data/site-content";
-import { usePrivateContent } from "./PrivateContent";
+import { usePrivateGuide } from "./PrivateContent";
 import styles from "./PrivateLabelGuide.module.css";
 
 export default function GuideProjectForm() {
-  const { guide: content } = usePrivateContent();
+  const content = usePrivateGuide();
   const [pending, setPending] = useState(false);
   const [error, setError] = useState({ message: "", attempt: 0 });
   const [success, setSuccess] = useState(false);
@@ -69,8 +70,10 @@ export default function GuideProjectForm() {
     setError((current) => ({ ...current, message: "" }));
     try {
       const result = await submitPrivateLabelProject(data);
-      if (result.success) setSuccess(true);
-      else reportError(result.error);
+      if (result.success) {
+        if (result.analyticsInterest) reportEnquiryEvent("generate_lead", result.analyticsInterest);
+        setSuccess(true);
+      } else reportError(result.error);
     } catch {
       reportError(content.labels.error);
     } finally {

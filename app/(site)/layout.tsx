@@ -6,8 +6,6 @@ import DraftNotice from "@/components/cms/DraftNotice";
 import SmoothScroll from "@/components/SmoothScroll";
 import PrivacyChoices from "@/components/site/PrivacyChoices";
 import {
-  createPageMetadata,
-  SITE_DESCRIPTION,
   SITE_NAME,
   SITE_ORIGIN,
   SITE_THEME_COLOR,
@@ -36,21 +34,11 @@ const spaceMono = Space_Mono({
 });
 
 export const metadata: Metadata = {
-  ...createPageMetadata({
-    title: SITE_TITLE,
-    description: SITE_DESCRIPTION,
-    path: "/"
-  }),
   metadataBase: new URL(SITE_ORIGIN),
   applicationName: SITE_NAME,
   title: {
     default: `${SITE_TITLE} | ${SITE_NAME}`,
     template: `%s | ${SITE_NAME}`
-  },
-  robots: {
-    index: true,
-    follow: true,
-    googleBot: { "max-image-preview": "large" }
   }
 };
 

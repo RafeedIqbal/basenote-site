@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useId, useRef } from "react";
-import { usePrivateContent } from "./PrivateContent";
+import { usePrivateGuide } from "./PrivateContent";
 import type { PrivateLabelGuideContent } from "@/data/site-content";
 import { setScrollLocked } from "@/lib/scroll";
 import styles from "./GuideElementCards.module.css";
@@ -13,7 +13,7 @@ function ElementCard({
   element: PrivateLabelGuideContent["elements"][number];
   index: number;
 }) {
-  const { guide: content } = usePrivateContent();
+  const content = usePrivateGuide();
   const id = useId();
   const number = String(index + 1).padStart(2, "0");
   const triggerRef = useRef<HTMLButtonElement>(null);
@@ -122,7 +122,7 @@ function ElementCard({
 }
 
 export default function GuideElementCards() {
-  const { guide: content } = usePrivateContent();
+  const content = usePrivateGuide();
   return (
     <div className={styles.cards}>
       {content.elements.map((element, index) => (

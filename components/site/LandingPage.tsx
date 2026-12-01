@@ -76,7 +76,7 @@ export default async function LandingPage() {
             ))}
           </ul>
           <nav className={styles.additional} aria-label={homePage.services.additionalLabel}>
-            {homePage.services.additional.map((service) => (
+            {homePage.services.additional.filter(item => !services.some(service => service.href === item.href)).map((service) => (
               <Link key={service.href} href={service.href} className={styles.textLink}>{service.label}</Link>
             ))}
           </nav>

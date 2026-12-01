@@ -10,8 +10,10 @@ import { guardPublicSubmission } from "@/lib/contact-form-guard";
 import { parseProjectImages } from "@/lib/private-label-project";
 import { PRIVACY_COOKIE, privacyChoice } from "@/lib/privacy-choice";
 
+import { reportingInterest } from "@/lib/enquiry-interest";
+
 export type ContactResult =
-  | { success: true }
+  | { success: true; analyticsInterest?: ReturnType<typeof reportingInterest> }
   | { success: false; error: string };
 
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
@@ -44,13 +46,13 @@ export function visitorMatchFrom(
   };
 }
 
-async function readVisitorMatch(): Promise<VisitorMatch> {
+async function readVisitorContext() {
   try {
     const [cookieStore, headerStore] = await Promise.all([cookies(), headers()]);
-    return visitorMatchFrom(cookieStore, headerStore);
+    return { match: visitorMatchFrom(cookieStore, headerStore), analytics: privacyChoice(cookieStore.get(PRIVACY_COOKIE)?.value).analytics };
   } catch {
     // Outside a request (the Node test harness) there are no cookies or headers.
-    return NO_VISITOR_MATCH;
+    return { match: NO_VISITOR_MATCH, analytics: false };
   }
 }
 
@@ -81,14 +83,16 @@ export async function processContactSubmission(formData: FormData, form: Enquiry
   const images = await parseProjectImages(formData);
   if (!images.ok) return { success: false, error: images.error };
 
+  const visitor = await readVisitorContext();
   const received = await deliverContactEnquiry({
     ...fields,
     id: randomUUID(),
     receivedAt: new Date().toISOString(),
     form,
     attachments: images.attachments,
-  }, await readVisitorMatch());
-  return received ? { success: true } : {
+  }, visitor.match);
+  if (received) return visitor.analytics ? { success: true, analyticsInterest: reportingInterest(fields.interest) } : { success: true };
+  return {
     success: false,
     error: "Failed to send your enquiry. Please try again later.",
   };

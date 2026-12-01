@@ -13,7 +13,10 @@ import common from "./PrivateLabel.module.css";
 import styles from "./PrivateLabelHero.module.css";
 
 const closedPosterSizes = "(max-width: 859px) 100vw, 1440px";
-const openPosterSizes = "(max-width: 859px) 180vw, 1440px";
+const openPosterSizes = "(max-width: 584px) 174vw, (max-width: 859px) 972px, 1440px";
+const openMedia = "(min-width: 860px) and (prefers-reduced-motion: reduce)";
+const mobilePosterSizes = "(max-width: 584px) 62vw, 347px";
+const mobilePosters = (format: "avif" | "webp") => [360, 685].map(width => `/media/private-label/hero/bottle-open-mobile-${width}.${format} ${width}w`).join(", ");
 
 const lastFrame = motion.frames.length - 1;
 
@@ -21,6 +24,7 @@ export default function PrivateLabelHero() {
   const { privateLabel } = usePrivateContent();
   const content = privateLabel.hero;
   const root = useRef<HTMLElement>(null);
+  const openSource = useRef<HTMLSourceElement>(null);
   const stage = useRef<HTMLDivElement>(null);
   const art = useRef<HTMLElement>(null);
   const canvas = useRef<HTMLCanvasElement>(null);
@@ -150,6 +154,7 @@ export default function PrivateLabelHero() {
 
       const showStatic = () => {
         section.dataset.heroStatic = "true";
+        if (openSource.current) openSource.current.media = "all";
         delete section.dataset.heroReady;
         trigger?.kill(true);
         trigger = undefined;
@@ -164,6 +169,7 @@ export default function PrivateLabelHero() {
       };
 
       section.dataset.heroStatic = String(reduced || !context || !window.createImageBitmap);
+      if (openSource.current) openSource.current.media = staticView() ? "all" : openMedia;
       measure();
 
       if (!staticView()) {
@@ -213,10 +219,17 @@ export default function PrivateLabelHero() {
         });
         activeTrigger = trigger;
         // Do not fetch the full sequence for a deep hash entry until the hero is near.
+        const warm = () => {
+          if (warmed && !disposed) sequence?.warm();
+        };
+        // The animation can start as soon as the visitor scrolls. Leave bandwidth
+        // for the visible poster and fonts on an untouched landing page.
+        if (!mobile) window.addEventListener("load", warm, { once: true });
+        window.addEventListener("scroll", warm, { passive: true });
         const observer = new IntersectionObserver(([entry]) => {
           if (entry.isIntersecting && !warmed) {
             warmed = true;
-            sequence?.warm();
+            if ((!mobile && document.readyState === "complete") || window.scrollY > 0) warm();
           }
         }, { rootMargin: "300px" });
         observer.observe(section);
@@ -231,6 +244,8 @@ export default function PrivateLabelHero() {
         heading.addEventListener("focusin", focusCopy);
         match.add(() => () => {
           observer.disconnect();
+          window.removeEventListener("load", warm);
+          window.removeEventListener("scroll", warm);
           heading.removeEventListener("focusin", focusCopy);
         });
       } else {
@@ -281,15 +296,15 @@ export default function PrivateLabelHero() {
     };
   }, { scope: root });
 
-  // Each breakpoint shows one poster; preload only that one and let the hidden one stay lazy.
+  // The preload and picture use identical media rules so the first visible still loads once.
   const closedPoster = getImageProps({ src: content.image, alt: "", fill: true, sizes: closedPosterSizes }).props;
   const openPoster = getImageProps({ src: content.openImage, alt: "", fill: true, sizes: openPosterSizes }).props;
 
   return (
     <section id="hero" ref={root} className={styles.hero} aria-labelledby="private-label-title">
-      <link rel="preload" as="image" href={content.preview.image} fetchPriority="high" media="(prefers-reduced-motion: no-preference)" />
-      <link rel="preload" as="image" imageSrcSet={closedPoster.srcSet} imageSizes={closedPosterSizes} fetchPriority="high" media="(min-width: 860px)" />
-      <link rel="preload" as="image" imageSrcSet={openPoster.srcSet} imageSizes={openPosterSizes} fetchPriority="high" media="(max-width: 859px), (prefers-reduced-motion: reduce)" />
+      <link rel="preload" as="image" imageSrcSet={closedPoster.srcSet} imageSizes={closedPosterSizes} fetchPriority="high" media="(min-width: 860px) and (prefers-reduced-motion: no-preference)" />
+      <link rel="preload" as="image" type="image/avif" imageSrcSet={mobilePosters("avif")} imageSizes={mobilePosterSizes} fetchPriority="high" media="(max-width: 859px)" />
+      <link rel="preload" as="image" imageSrcSet={openPoster.srcSet} imageSizes={openPosterSizes} fetchPriority="high" media={openMedia} />
       <div ref={stage} className={styles.stage}>
         <div className={styles.background} aria-hidden="true" />
         <div ref={copy} className={styles.copy}>
@@ -306,8 +321,12 @@ export default function PrivateLabelHero() {
           </div>
         </div>
         <figure ref={art} className={styles.art} aria-label={content.imageAlt}>
-          <Image className={styles.closedPoster} src={content.image} alt="" fill sizes={closedPosterSizes} />
-          <Image className={styles.openPoster} src={content.openImage} alt="" fill sizes={openPosterSizes} />
+          <picture>
+            <source media="(max-width: 859px)" type="image/avif" srcSet={mobilePosters("avif")} sizes={mobilePosterSizes} />
+            <source media="(max-width: 859px)" srcSet={mobilePosters("webp")} sizes={mobilePosterSizes} />
+            <source ref={openSource} media={openMedia} srcSet={openPoster.srcSet} sizes={openPosterSizes} />
+            <Image className={styles.poster} src={content.image} alt="" fill sizes={closedPosterSizes} loading="eager" fetchPriority="high" />
+          </picture>
           <canvas ref={canvas} className={styles.canvas} aria-hidden="true" />
           <svg ref={leaders} className={styles.leaders} viewBox="0 0 1920 1080" aria-hidden="true">
             {content.callouts.map((callout) => (

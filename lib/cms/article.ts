@@ -14,7 +14,7 @@ export function asArticle(doc: Article): JournalArticle | null {
   if (!cover || !doc.slug || !doc.title || !doc.published || !doc.product?.href || !doc.enquiry?.href) return null;
   return {
     path: `/${doc.section}/${doc.slug}`, title: doc.title, topic: doc.topic, description: doc.description,
-    image: cover, published: doc.published.slice(0, 10), introduction: doc.introduction,
+    image: cover, published: doc.published.slice(0, 10), modified: doc.updatedAt >= doc.published ? doc.updatedAt : doc.published, introduction: doc.introduction,
     product: doc.product, enquiry: doc.enquiry,
     sections: (doc.sections || []).map(section => {
       const figure = image(section.figure, section.figureAlt);

@@ -30,7 +30,9 @@ export default function JournalArticlePage({ article }: { article: JournalArticl
         <header className={styles.feature}>
           <div>
             <h1>{article.title}</h1>
-            <p className={styles.byline}>By <Link href="/about" rel="author">{SITE_NAME}</Link> <span aria-hidden="true">·</span> <time dateTime={article.published}>{formatArticleDate(article.published)}</time></p>
+            <p className={styles.byline}>By <Link href="/about" rel="author">{SITE_NAME}</Link> <span aria-hidden="true">·</span> <time dateTime={article.published}>{formatArticleDate(article.published)}</time>
+              {article.modified && article.modified.slice(0, 10) > article.published && <> · Updated <time dateTime={article.modified}>{formatArticleDate(article.modified)}</time></>}
+            </p>
           </div>
           <Image src={article.image.src} alt={article.image.alt} width={article.image.width} height={article.image.height}
             data-square={article.image.width === article.image.height || undefined}

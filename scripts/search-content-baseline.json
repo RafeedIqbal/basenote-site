@@ -1,0 +1,147 @@
+{
+  "pages": {
+    "home": {
+      "hero.introduction": "We create scents, design brands and manufacture perfume in the UAE. We also build software for retailers and perfumers.",
+      "services.additional.0.label": "Wholesale Oils",
+      "services.additional.0.href": "/contact?interest=Fragrance%20Oils",
+      "serviceCards.1.title": "Private Label",
+      "serviceCards.3.title": "Alchemy Engine & Factory ERP",
+      "serviceCards.3.description": "Track stock, formula revisions and factory work orders. Fragrance houses can also enquire about a limited formulation AI pilot.",
+      "positioning.description": "Test your first perfume with the Fragrance Brand Starter Kit, plan private label production or find software for a blending bar or fragrance factory.",
+      "faqs.3.answer": "Yes. Wholesale fragrance oils are available independently. Contact us for pricing and volume options.",
+      "faqs.5.answer": "Blend Engine helps retailers guide customers through an in-store perfume blending session. Factory ERP manages stock, sourcing and production. Alchemy Engine offers limited formulation AI pilots for chemists and fragrance houses.",
+      "metadata.title": "Fragrance Brand Launch & Private Label Perfume",
+      "metadata.description": "Test a fragrance brand with our Starter Kit, manufacture private label perfume, or explore in-store blending software and ERP for fragrance factories."
+    },
+    "starter-kit": {
+      "description": "Develop a scent with our perfumer, show your audience the bottle and build a waitlist before you commit to a full production run."
+    },
+    "blend-engine": {
+      "title": "Perfume blending software for retailers",
+      "description": "Turn a fragrance counter into an in-store perfume bar. Blend Engine guides staff and customers from a scent brief through smelling, refining and selecting a custom blend."
+    },
+    "alchemy-engine": {
+      "title": "Factory ERP and fragrance formulation software",
+      "description": "Manage materials, formula revisions and work orders in Factory ERP. For fragrance houses developing new scents, Alchemy Engine offers limited partner pilots of AI-assisted formulation.",
+      "metadata.title": "Alchemy Engine | Perfume Manufacturing ERP & Formulation",
+      "metadata.description": "Explore perfume manufacturing ERP for stock, sourcing, formula revisions and factory work orders, and enquire about a limited Alchemy Engine formulation AI pilot.",
+      "stages.0.title": "Formula",
+      "stages.0.description": "Recipe revisions",
+      "stages.1.title": "Stock",
+      "stages.1.description": "Material lots",
+      "stages.2.title": "Factory",
+      "stages.2.description": "Work orders",
+      "features.0.title": "Sourcing and stock",
+      "features.0.description": "Follow a material from supplier quotation to goods receipt, then check what is available for a project.",
+      "features.1.title": "Factory production",
+      "features.1.description": "Issue work orders, record which lots went to the filling site and follow progress through to readiness.",
+      "features.2.title": "Formulation AI pilots",
+      "features.2.description": "Bring a brief and an evaluation question. Your chemist can assess proposed directions and decide what to trial at the bench.",
+      "eyebrow": "Alchemy Engine & Factory ERP"
+    },
+    "private-label": {
+      "faqs.5.answer": "Yes. Private Label is not the only way to work with Basenote. We can also supply fragrance oils separately where that is what you need."
+    },
+    "about": {
+      "hero.eyebrow": "About Base Note",
+      "story.introduction": "Base Note Solutions was built at the intersection of two worlds most companies don't connect — fragrance manufacturing and technology.",
+      "story.paragraphs.0": "Founded by Taseen Ahmed Choudhury, Base Note draws on direct access to TAC Perfumes — a UAE-based fragrance factory — and a dedicated tech development team at Arizmi Labs.",
+      "story.paragraphs.1": "The result is a company that can take a client from raw idea to finished product to functioning brand, with AI tools being developed in parallel that will change how the industry works. We're a small team. We operate lean. And we're building something that hasn't been built before.",
+      "metadata.title": "About"
+    },
+    "shared": {
+      "footer.0.links.3.label": "Wholesale Oils",
+      "footer.0.links.3.href": "/contact?interest=Fragrance%20Oils",
+      "footer.1.links.1.label": "Alchemy Engine & Factory ERP",
+      "footer.1.links.2.label": "Website development",
+      "footer.1.links.2.href": "/contact?interest=Branding"
+    }
+  },
+  "articles": {
+    "/blogs/test-demand-before-launching-a-perfume-brand": {
+      "fields": {},
+      "sections": {
+        "choose-a-first-run": {
+          "links": [
+            {
+              "href": "/private-label",
+              "label": "Explore private label perfume manufacturing"
+            }
+          ]
+        }
+      }
+    },
+    "/blogs/compare-private-label-perfume-manufacturing-quotes": {
+      "fields": {},
+      "sections": {
+        "compare-delivered-cost": {
+          "checklist": [
+            "Fragrance, bottle, pump, cap, decoration and outer pack included in each filled unit",
+            "Samples, design work, tooling and other one-off charges",
+            "Freight, delivery destination and any exclusions",
+            "Approval dates, payment milestones and expected delivery window"
+          ],
+          "links": [
+            {
+              "href": "/private-label/guide",
+              "label": "Use the Private Label Guide to specify your components"
+            }
+          ]
+        }
+      }
+    },
+    "/blogs/set-up-an-in-store-perfume-blending-bar": {
+      "fields": {},
+      "sections": {
+        "example-ticket": null
+      }
+    },
+    "/blogs/perfume-manufacturing-erp-from-brief-to-batch": {
+      "fields": {
+        "description": "Follow a fragrance brief through formula revisions, stock reservations and factory work orders. Explore Factory ERP and limited Alchemy formulation AI pilots.",
+        "product": {
+          "href": "/alchemy-engine",
+          "label": "Explore Factory ERP and Alchemy Engine"
+        }
+      },
+      "sections": {
+        "formulation-pilot": {
+          "heading": "Give a formulation AI pilot a defined question",
+          "paragraphs": [
+            "A factory can enquire about the ERP for everyday stock, sourcing and production work. For teams that formulate, Basenote also offers limited partner pilots of Alchemy Engine, its AI-assisted fragrance formulation software. A chemist can bring a defined brief and decide how to evaluate a proposed direction.",
+            "For an ERP discussion, bring a representative order and the handover that causes your team the most rework. For an AI pilot, bring an evaluation question, such as whether a suggested revision is worth a bench trial. The perfumer still needs to assess the sample and the team needs to review its suitability for the intended product."
+          ],
+          "links": [
+            {
+              "href": "/contact?interest=Alchemy%20Engine",
+              "label": "Enquire about a formulation AI pilot"
+            }
+          ]
+        }
+      }
+    },
+    "/case-studies/alpac-london-shopify": {
+      "fields": {
+        "product": {
+          "href": "/private-label",
+          "label": "Explore Basenote’s fragrance brand and launch work"
+        },
+        "enquiry": {
+          "href": "/contact?interest=Branding",
+          "label": "Discuss a fragrance brand website"
+        }
+      },
+      "sections": {
+        "opening-pair": {
+          "figure": {
+            "src": "/media/editorial/alpac-drop-001.webp",
+            "alt": "ALPAC London’s Drop 001 storefront showing the ÀṢẸ and ẸWÀ bottles and their links to the product pages",
+            "width": 1440,
+            "height": 1654,
+            "caption": "The Drop 001 page on ALPAC London’s Shopify storefront."
+          }
+        }
+      }
+    }
+  }
+}

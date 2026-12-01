@@ -1,5 +1,6 @@
 import Image from "next/image";
 import Link from "next/link";
+import OfferIdentity from "@/components/site/OfferIdentity";
 import { type CSSProperties } from "react";
 
 import { alchemyArticle as originalAlchemy, blendArticle as originalBlend, blendBars, contactDetails, type JournalArticle } from "@/data/site-content";
@@ -76,7 +77,7 @@ function AlchemyInterface({ detailed = false, stages }: { detailed?: boolean; st
     <div className={`${styles.alchemyPanel} ${detailed ? styles.alchemyPanelDetailed : ""}`} data-reveal="" data-loop="">
       <div className={styles.panelToplineAmber}>
         <span className={styles.trainingDot} />
-        <span>Factory ERP · Production records</span>
+        <span>Alchemy Engine · Example formulation brief</span>
       </div>
       <div className={`${styles.waveform} ${detailed ? styles.waveformLarge : ""}`} aria-hidden="true">
         {waves.map((wave, index) => (
@@ -150,6 +151,7 @@ export async function AboutPage() {
           <p className={styles.serifIntro} data-reveal="">{about.story.introduction}</p>
           <div data-reveal="">
             {about.story.paragraphs.map(p => <p key={p}>{p}</p>)}
+            <p><a className={styles.readingLink} href={about.registry.href}>{about.registry.label}</a></p>
           </div>
         </div>
       </section>
@@ -183,6 +185,7 @@ export async function BlendEnginePage() {
     <SiteFrame>
       <section className={`${styles.centerProductHero} ${styles.toneBlue}`}>
         <div className={styles.centerProductHeroInner}>
+          <OfferIdentity page="blend-engine" title={blendEngine.title} description={blendEngine.description} />
           <Eyebrow tone="blue">{blendEngine.eyebrow}</Eyebrow>
           <h1 data-reveal="">{blendEngine.title}</h1>
           <p data-reveal="">{blendEngine.description}</p>
@@ -212,23 +215,24 @@ export async function BlendEnginePage() {
 
 export async function AlchemyEnginePage() {
   const [alchemyEngine, alchemyArticle] = await Promise.all([getPage("alchemy-engine"), findArticle(originalAlchemy.path)]);
-  const enquiry = alchemyArticle?.enquiry ?? originalAlchemy.enquiry;
+  const enquiry = alchemyEngine.enquiry;
   return (
     <SiteFrame>
       <section className={`${styles.centerProductHero} ${styles.toneAmber}`}>
         <div className={styles.centerProductHeroInner}>
+          <OfferIdentity page="alchemy-engine" title={alchemyEngine.title} description={alchemyEngine.description} />
           <Eyebrow tone="amber">{alchemyEngine.eyebrow}</Eyebrow>
           <h1 data-reveal="">{alchemyEngine.title}</h1>
           <p data-reveal="">{alchemyEngine.description}</p>
           <div className={styles.productActions}>
             <Link href={enquiry.href} className={styles.amberButton}>{enquiry.label}</Link>
-            <Link href={alchemyEngine.pilot.href} className={styles.secondaryButton}>{alchemyEngine.pilot.label}</Link>
+            <Link href={alchemyEngine.erp.href} className={styles.secondaryButton}>{alchemyEngine.erp.label}</Link>
           </div>
         </div>
       </section>
       <SectionDivider tone="amber" />
       <section className={`${styles.sectionCompact} ${styles.toneAmber}`} aria-labelledby="factory-records-title">
-        <h2 id="factory-records-title" className={styles.srOnly}>Factory records and formulation pilots</h2>
+        <h2 id="factory-records-title" className={styles.srOnly}>A fragrance brief from first direction to bench trial</h2>
         <div className={styles.productDemoContainer}>
           <AlchemyInterface detailed stages={alchemyEngine.stages} />
           <div className={styles.featureGrid}>
@@ -239,7 +243,7 @@ export async function AlchemyEnginePage() {
         </div>
       </section>
       <SectionDivider tone="amber" />
-      <PageCta tone="amber" article={alchemyArticle} />
+      <PageCta tone="amber" article={alchemyArticle && { ...alchemyArticle, enquiry }} />
     </SiteFrame>
   );
 }

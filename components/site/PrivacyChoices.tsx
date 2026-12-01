@@ -2,6 +2,8 @@
 
 import Link from "next/link";
 import Script from "next/script";
+import { usePathname } from "next/navigation";
+import { reportEnquiryEvent, trackingPage } from "@/lib/site-analytics";
 import { useEffect, useRef, useState, useSyncExternalStore, type FormEvent } from "react";
 
 import { PRIVACY_CHANGE_EVENT, PRIVACY_COOKIE, privacyChoice } from "@/lib/privacy-choice";
@@ -25,6 +27,7 @@ export function CookieSettings() {
 }
 
 export default function PrivacyChoices() {
+  const pathname = usePathname();
   const saved = useSyncExternalStore<string | null>(subscribe, readChoice, serverChoice);
   const choice = privacyChoice(saved);
   const [open, setOpen] = useState(false);
@@ -41,6 +44,26 @@ export default function PrivacyChoices() {
   useEffect(() => {
     if (open) heading.current?.focus();
   }, [open]);
+
+  useEffect(() => {
+    if (!choice.analytics) return;
+    window.gtag?.("set", trackingPage());
+    const track = (event: MouseEvent) => {
+      const anchor = event.target instanceof Element ? event.target.closest("a[href]") : null;
+      if (!(anchor instanceof HTMLAnchorElement)) return;
+      const target = new URL(anchor.href);
+      if (target.origin === location.origin && target.pathname === "/contact" && target.searchParams.has("interest")) {
+        reportEnquiryEvent("product_enquiry_click", target.searchParams.get("interest"));
+      } else if (target.hostname === "calendly.com") {
+        const offers: Record<string, string> = { "/private-label": "Private Label", "/private-label/guide": "Private Label", "/starter-kit": "Starter Kit",
+          "/perfume-brand-websites": "Perfume Websites", "/wholesale-fragrance-oils": "Fragrance Oils", "/blend-engine": "Blend Engine",
+          "/alchemy-engine": "Alchemy Engine", "/perfume-manufacturing-erp": "Factory ERP" };
+        reportEnquiryEvent("booking_click", offers[pathname] ?? new URL(location.href).searchParams.get("interest"));
+      }
+    };
+    document.addEventListener("click", track, true);
+    return () => document.removeEventListener("click", track, true);
+  }, [choice.analytics, pathname]);
 
   // Keep keyboard focus from scrolling under the fixed panel (WCAG 2.4.11).
   useEffect(() => {
@@ -94,6 +117,7 @@ export default function PrivacyChoices() {
   return <>
     {choice.analytics && <Script id="google-tag-manager" strategy="afterInteractive">
       {`window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}
+gtag('set',{page_location:location.origin+location.pathname,page_referrer:document.referrer?new URL(document.referrer).origin:''});
 gtag('consent','default',{analytics_storage:'granted',ad_storage:'denied',ad_user_data:'denied',ad_personalization:'denied'});
 (function(w,d,s,l,i){w[l].push({'gtm.start':new Date().getTime(),event:'gtm.js'});var f=d.getElementsByTagName(s)[0],j=d.createElement(s);j.async=true;j.src='https://www.googletagmanager.com/gtm.js?id='+i;f.parentNode.insertBefore(j,f);})(window,document,'script','dataLayer','GTM-NWTC77JT');`}
     </Script>}

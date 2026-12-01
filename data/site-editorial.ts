@@ -16,6 +16,7 @@ export type JournalArticle = {
   title: string;
   description: string;
   published: string;
+  modified?: string;
   image: EditorialImage;
   introduction: string;
   sections: ArticleSection[];
@@ -63,7 +64,7 @@ export const starterArticle: JournalArticle = {
         "Basenote’s digital Starter Kit includes a brand website, product mockups, social content for the waitlist and sampling with our perfumer. The second tier adds a UK-made batch of 10–50 units. It suits founders who already know whom they would put those bottles in front of. We quote each tier on enquiry.",
         "Read the responses together before deciding. Strong sign-ups followed by lukewarm wear feedback point back to the scent. Enthusiastic wearers who would hesitate at the proposed price give you a packaging or pricing question. When people like wearing it and want to buy at a price you can deliver, take that evidence into a private label manufacturing brief."
       ],
-      links: [{ href: "/private-label", label: "Explore private label perfume manufacturing" }]
+      links: [{ href: "/private-label", label: "Explore private label perfume manufacturing" }, { href: "/perfume-brand-websites", label: "Compare a waitlist site with a full perfume storefront" }]
     }
   ],
   product: { href: "/starter-kit", label: "Explore the Fragrance Brand Starter Kit" },
@@ -110,9 +111,10 @@ export const privateLabelArticle: JournalArticle = {
         "Fragrance, bottle, pump, cap, decoration and outer pack included in each filled unit",
         "Samples, design work, tooling and other one-off charges",
         "Freight, delivery destination and any exclusions",
-        "Approval dates, payment milestones and expected delivery window"
+        "Approval dates, payment milestones and expected delivery window",
+        "One column for the first run and one for a reorder, with quantity per scent and landed cost per finished bottle"
       ],
-      links: [{ href: "/private-label/guide", label: "Use the Private Label Guide to specify your components" }]
+      links: [{ href: "/private-label/guide", label: "Use the Private Label Guide to specify your components" }, { href: "/wholesale-fragrance-oils", label: "Compare an oil-only brief with a finished bottle order" }]
     }
   ],
   product: { href: "/private-label", label: "Explore private label perfume manufacturing" },
@@ -155,6 +157,11 @@ export const blendArticle: JournalArticle = {
         "Blend Engine is licensed per location, with ongoing orders of Basenote oils and accords. To discuss a licence, describe your counter space, staffing, appointment or walk-in model and how many sessions you expect on a busy day. Commercial terms are agreed on enquiry.",
         "Bring one realistic scenario to the conversation. A boutique running private bookings for two and a department store running back-to-back walk-ins will have different stock and handover needs. Walking through one visit makes those differences visible before you fit out the bar."
       ]
+    },
+    {
+      id: "example-ticket", heading: "Walk a demonstration ticket to the filling station",
+      paragraphs: ["For a practice session, give the wearer a woody amber brief. Smell the suggested directions on blotters, record that the wearer prefers a drier finish, and select the final revision together. The staff member checks size and stock before issuing the bottle ticket.", "At the filling station, ask a second staff member to read back the selected blend and bottle size. This tests the handover before a paying customer is waiting at the counter."],
+      links: [{ href: "/blend-engine", label: "See the Blend Engine retail workflow" }]
     }
   ],
   product: { href: "/blend-engine", label: "Explore Blend Engine for retailers" },
@@ -165,7 +172,7 @@ export const alchemyArticle: JournalArticle = {
   path: "/blogs/perfume-manufacturing-erp-from-brief-to-batch",
   topic: "Factory ERP",
   title: "How Perfume Manufacturing ERP Tracks a Formula from Brief to Batch",
-  description: "Follow a fragrance brief through formula revisions, stock reservations and factory work orders. Explore Factory ERP and limited Alchemy formulation AI pilots.",
+  description: "Follow a fragrance brief through formula revisions, stock reservations and factory work orders. See how Factory ERP connects production records and how Alchemy supports the perfumer’s bench trials.",
   published: "2026-11-18",
   image: { src: "/media/basenote-handoff/product-1.png", alt: "Stainless-steel vessels and pipework in a fragrance production facility", width: 1536, height: 1024 },
   introduction: "A client approves the second version of a perfume. Purchasing has already priced materials for the first, and the factory is waiting for a filling date. The practical question for the operations team is which formula, stock and instructions now belong to this order. Here is how that handover can work in Basenote’s Factory ERP.",
@@ -192,15 +199,15 @@ export const alchemyArticle: JournalArticle = {
       ]
     },
     {
-      id: "formulation-pilot", heading: "Give a formulation AI pilot a defined question",
+      id: "formulation-pilot", heading: "Hand an approved formula to the factory",
       paragraphs: [
-        "A factory can enquire about the ERP for everyday stock, sourcing and production work. For teams that formulate, Basenote also offers limited partner pilots of Alchemy Engine, its AI-assisted fragrance formulation software. A chemist can bring a defined brief and decide how to evaluate a proposed direction.",
-        "For an ERP discussion, bring a representative order and the handover that causes your team the most rework. For an AI pilot, bring an evaluation question, such as whether a suggested revision is worth a bench trial. The perfumer still needs to assess the sample and the team needs to review its suitability for the intended product."
+        "Alchemy Engine is Basenote’s commercial AI-assisted formulation software. The perfumer can bring a brief, compare candidate directions and record how a physical trial performs. Keep the trial identifier beside the formula revision so a dry-down observation leads back to one sample.",
+        "For the ERP handover, record which revision has been approved, the intended batch size and the lots available to produce it. A demo is most useful when the lab and factory bring the same example order and follow it together."
       ],
-      links: [{ href: "/contact?interest=Alchemy%20Engine", label: "Enquire about a formulation AI pilot" }]
+      links: [{ href: "/alchemy-engine", label: "Explore Alchemy Engine formulation software" }]
     }
   ],
-  product: { href: "/alchemy-engine", label: "Explore Factory ERP and Alchemy Engine" },
+  product: { href: "/perfume-manufacturing-erp", label: "Explore perfume manufacturing ERP" },
   enquiry: { href: "/contact?interest=Factory%20ERP", label: "Discuss Factory ERP" }
 };
 
@@ -230,7 +237,7 @@ export const alpacArticle: JournalArticle = {
       ],
       figure: {
         src: "/media/editorial/alpac-drop-001.webp", alt: "ALPAC London’s Drop 001 storefront showing the ÀṢẸ and ẸWÀ bottles and their links to the product pages",
-        width: 1440, height: 1654, caption: "The Drop 001 page on ALPAC London’s Shopify storefront."
+        width: 1440, height: 1654, caption: "On Drop 001, the two scent names identify the opening pair. Each bottle leads to its own product page, where the shopper chooses a variant before checkout."
       },
       links: [{ href: "https://alpaclondon.com/drops/drop-001", label: "Visit ALPAC London’s founding drop" }]
     },
@@ -251,9 +258,37 @@ export const alpacArticle: JournalArticle = {
       links: [{ href: "https://alpaclondon.com/verify", label: "View the bottle verification page" }]
     }
   ],
-  product: { href: "/private-label", label: "Explore Basenote’s fragrance brand and launch work" },
-  enquiry: { href: "/contact?interest=Branding", label: "Discuss a fragrance brand website" }
+  product: { href: "/perfume-brand-websites", label: "Explore Shopify and custom perfume websites" },
+  enquiry: { href: "/contact?interest=Perfume%20Websites", label: "Discuss a fragrance brand website" }
 };
 
-export const blogArticles = [starterArticle, privateLabelArticle, blendArticle, alchemyArticle];
+export const websiteBriefArticle: JournalArticle = {
+  path: "/blogs/how-to-brief-a-perfume-ecommerce-website", topic: "Perfume websites",
+  title: "How to Brief a Perfume E-commerce Website",
+  description: "Prepare a perfume store brief around scent discovery, bottle variants, checkout and the handover to fulfilment. Use ALPAC London’s Shopify build as a working example.",
+  published: "2026-12-17", image: alpacArticle.image,
+  introduction: "A buyer can try a scent at a counter. On a website they have to decide which fragrance to try, which size to buy and when it can reach them. Give your developer enough information to design each of those decisions.",
+  sections: [
+    { id: "one-fragrance", heading: "Start with one real product", paragraphs: ["Write the product page for one scent before briefing the whole catalogue. Describe the opening and dry-down in language a wearer can use. List the sizes, sample formats, photographs and availability that belong to that scent.", "Bring a second scent that behaves differently in the catalogue. A sold-out limited edition or a discovery set will usually reveal a requirement the main product missed."] },
+    { id: "purchase", heading: "Map a sale and a waitlist visit", paragraphs: ["Write each visit from the shopper’s point of view. A buyer arriving from a sample card may know the name and want the full bottle. Someone discovering the brand between releases may only want a date and a way to hear about the next drop."], checklist: ["Which products can visitors buy, reserve or register interest in?", "Which markets, payment options and delivery information will the store show?", "Who updates stock, product copy and release dates after launch?"] },
+    { id: "reference", heading: "Show the developer a journey that already works", paragraphs: ["On ALPAC London’s Shopify store, the founding collection introduces ÀṢẸ and ẸWÀ together. Each scent opens its own product page. The next-drop waitlist and bottle verification each serve a different visit. Highlight the specific interaction you want to adapt and explain why it fits your customers."], links: [{ href: alpacCasePath, label: "See the annotated ALPAC project" }] },
+    { id: "scope", heading: "Agree the handover before commissioning", paragraphs: ["Ask for the launch scope, catalogue responsibilities, testing devices and post-launch handover in writing. If you are still testing demand, a Starter Kit waitlist website may be the right first commission. A transactional store can follow when the scent, stock and fulfilment arrangements are ready."], links: [{ href: "/starter-kit", label: "Compare the Fragrance Brand Starter Kit" }] }
+  ], product: { href: "/perfume-brand-websites", label: "Explore perfume e-commerce websites" }, enquiry: alpacArticle.enquiry
+};
+
+export const oilBriefArticle: JournalArticle = {
+  path: "/blogs/how-to-commission-a-wholesale-fragrance-oil", topic: "Wholesale oils",
+  title: "How to Commission a Wholesale Fragrance Oil",
+  description: "Brief a sourced or bespoke fragrance oil with the intended application, scent direction, sample criteria and quantity per oil. Plan the order and evaluation together.",
+  published: "2026-12-30", image: { src: "/media/basenote-handoff/editorial-2.png", alt: "Fragrance materials arranged beside a perfumer’s notebook", width: 1672, height: 941 },
+  introduction: "Start an oil enquiry with the product the oil will go into. Two buyers can describe the same amber direction and still need different samples, volumes and delivery dates. A one-page brief lets the supplier see those differences before pricing the order.",
+  sections: [
+    { id: "brief", heading: "Describe the application and the scent", paragraphs: ["Name the finished product, its intended use and the market where it will be sold. Give a scent reference and describe the particular note, texture or dry-down you want to retain. Say who will evaluate the sample and how the decision will be made."] },
+    { id: "route", heading: "Choose sourcing or bespoke creation", paragraphs: ["Ask for sourcing when you want to compare available oils against an established direction. Commission bespoke creation when a distinctive brief needs development and evaluation. Ask the supplier to identify the sampled version in the eventual quote, so the team can refer to the same oil at reorder."] },
+    { id: "quantity", heading: "Calculate the minimum for each oil", paragraphs: ["Basenote’s minimum is 10 kg per oil. An order for two different scents therefore starts at 10 kg of each. List quantities separately and include the delivery destination. Basenote’s sourcing and bespoke creation timeline is 2–10 weeks, with the schedule confirmed for the brief."], checklist: ["Quantity and target date for each oil", "Sample reference and intended application", "Documents to confirm for the intended market", "Delivery destination and receiving contact"] },
+    { id: "handover", heading: "Decide who will fill the finished product", paragraphs: ["A bulk oil order ends at a different handover from a finished perfume order. Agree who will receive the oil, hold the approved reference and supply bottles and packaging. If you want one partner to coordinate finished bottles, compare a private label production brief before ordering."], links: [{ href: "/private-label", label: "Explore finished private label perfume" }] }
+  ], product: { href: "/wholesale-fragrance-oils", label: "Explore wholesale fragrance oils" }, enquiry: { href: "/contact?interest=Fragrance%20Oils", label: "Request a fragrance oil quote" }
+};
+
+export const blogArticles = [starterArticle, privateLabelArticle, blendArticle, alchemyArticle, websiteBriefArticle, oilBriefArticle];
 export const journalArticles = [...blogArticles, alpacArticle];

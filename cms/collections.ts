@@ -65,7 +65,9 @@ export const Articles: CollectionConfig = {
   slug: "articles", labels: { singular: "Article or case study", plural: "Articles and case studies" },
   admin: { useAsTitle: "title", group: "Website", defaultColumns: ["title", "section", "_status", "updatedAt"],
     preview: (doc) => doc.section && doc.slug ? preview("/" + doc.section + "/" + doc.slug) : null },
-  versions, access: { ...edits, read: published },
+  versions, access: { ...edits, read: ({ req }) => req.user ? true : {
+    _status: { equals: "published" }, published: { less_than_equal: new Date().toISOString() }
+  } },
   hooks: { ...hooks, beforeValidate: [({ data, originalDoc }) => {
     if (!data) return data;
     if (originalDoc && (originalDoc._status === "published" || originalDoc.lockedPath)) {
@@ -81,7 +83,7 @@ export const Articles: CollectionConfig = {
     { name: "section", type: "select", defaultValue: "blogs", required: true, options: [{ label: "Journal", value: "blogs" }, { label: "Case studies", value: "case-studies" }] },
     { name: "slug", type: "text", required: true, validate: slugValue, admin: { description: "The address becomes permanent on first publication." } },
     { name: "lockedPath", type: "checkbox", admin: { hidden: true }, access: { update: () => false } },
-    text("topic"), paragraph("description"), { name: "published", label: "Publication date", type: "date", required: true, defaultValue: () => new Date().toISOString() },
+    text("topic"), paragraph("description"), { name: "published", label: "Publication date", type: "date", admin: { description: "Published articles become public on this date (UTC), within five minutes." }, required: true, defaultValue: () => new Date().toISOString() },
     { name: "cover", type: "upload", relationTo: "media", required: true },
     { name: "coverAlt", label: "Cover alt text override", type: "text" }, paragraph("introduction"),
     { name: "sections", type: "array", minRows: 1, required: true, fields: [

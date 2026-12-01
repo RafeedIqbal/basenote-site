@@ -2,7 +2,7 @@
 
 import { useId, useRef } from "react";
 import { gsap, useGSAP } from "@/lib/gsap";
-import { usePrivateContent } from "./PrivateContent";
+import { usePrivateGuide } from "./PrivateContent";
 import type { GuideStep } from "@/data/site-content";
 import styles from "./GuideProductionTimeline.module.css";
 
@@ -11,7 +11,7 @@ export default function GuideProductionTimeline({
 }: {
   steps: GuideStep[];
 }) {
-  const { guide: content } = usePrivateContent();
+  const content = usePrivateGuide();
   const root = useRef<HTMLOListElement>(null);
   const id = useId();
 
