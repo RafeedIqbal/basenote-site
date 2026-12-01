@@ -20,7 +20,7 @@ export function asArticle(doc: Article): JournalArticle | null {
       const figure = image(section.figure, section.figureAlt);
       return {
         id: section.anchor, heading: section.heading, paragraphs: (section.paragraphs || "").split(/\n\s*\n/).filter(Boolean),
-        checklist: section.checklist?.split(/\r?\n/).filter(Boolean), links: section.links || undefined,
+        checklist: section.checklist?.split(/\r?\n/).filter(Boolean), links: section.links?.length ? section.links : undefined,
         figure: figure ? { ...figure, caption: section.caption || "" } : undefined
       };
     })

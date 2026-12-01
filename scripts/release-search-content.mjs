@@ -10,7 +10,9 @@ import { asArticle } from "../lib/cms/article.ts";
 const baseline = JSON.parse(await readFile(new URL("./search-content-baseline.json", import.meta.url), "utf8"));
 const newPages = ["perfume-brand-websites", "wholesale-fragrance-oils", "perfume-manufacturing-erp"];
 const newGuides = new Set(["/blogs/how-to-brief-a-perfume-ecommerce-website", "/blogs/how-to-commission-a-wholesale-fragrance-oil"]);
-const marker = "basenote.search-content.2026-12-01";
+const contentMarker = "basenote.search-content.2026-12-01";
+const publishStaged = process.argv.includes("--publish-staged");
+const marker = publishStaged ? contentMarker + ".scheduled" : contentMarker;
 const apply = process.argv.includes("--apply");
 const stageGuides = process.argv.includes("--stage-guides");
 if (!process.env.DATABASE_URL || !process.env.PAYLOAD_SECRET) throw new Error("Supply the target CMS database and secret.");
@@ -44,6 +46,28 @@ function sectionData(section, media) {
     figure: section.figure ? media.get(section.figure.src) : undefined, figureAlt: section.figure?.alt, caption: section.figure?.caption };
 }
 
+async function publishStagedGuides(req) {
+  if (!await client.kv.get(contentMarker)) throw new Error("Apply the initial content release first.");
+  for (const article of journalArticles.filter(item => newGuides.has(item.path))) {
+    const [, section, slug] = article.path.split("/");
+    const { docs: [doc] } = await client.find({ collection: "articles", where: { section: { equals: section }, slug: { equals: slug } }, draft: true, req, depth: 1, limit: 1 });
+    if (!doc) throw new Error("Missing staged guide " + slug);
+    if (doc._status === "published") continue;
+    const current = asArticle(doc);
+    const fields = ["title", "topic", "description", "introduction", "sections", "product", "enquiry", "image"];
+    const publishAt = article.published + "T00:00:00.000Z";
+    // Older seeds passed a date alone, which Payload interpreted at local midnight.
+    const localMidnight = new Date(article.published + "T00:00:00").toISOString();
+    const sameDate = doc.published === publishAt || doc.published === localMidnight;
+    const sameAnchors = isDeepStrictEqual(current?.sections.map(s => s.id), article.sections.map(s => s.id));
+    if (!current || !sameDate || !sameAnchors || fields.some(key => !isDeepStrictEqual(comparable(current[key]), comparable(article[key])))) {
+      throw new Error("An editor changed the staged guide. Review its revision before publishing " + slug);
+    }
+    changed.push("Schedule " + article.path + " for " + article.published);
+    if (apply) await client.update({ collection: "articles", id: doc.id, req, context, data: { _status: "published", published: publishAt } });
+  }
+}
+
 async function release(req) {
   const mediaDocs = await client.find({ collection: "media", req, depth: 0, pagination: false, select: { sourcePath: true } });
   const media = new Map(mediaDocs.docs.map(doc => [doc.sourcePath, doc.id]));
@@ -72,7 +96,7 @@ async function release(req) {
       if (!cover) throw new Error("Missing published cover for " + slug);
       changed.push((stageGuides ? "Stage " : "Schedule ") + article.path + " for " + article.published);
       if (apply) await client.create({ collection: "articles", req, context, data: {
-        title: article.title, section, slug, topic: article.topic, description: article.description, published: article.published,
+        title: article.title, section, slug, topic: article.topic, description: article.description, published: article.published + "T00:00:00.000Z",
         cover, coverAlt: article.image.alt, introduction: article.introduction, product: article.product, enquiry: article.enquiry,
         sections: article.sections.map(s => sectionData(s, media)), _status: stageGuides ? "draft" : "published"
       } });
@@ -115,7 +139,8 @@ try {
     const transactionID = await client.db.beginTransaction({ isolationLevel: "serializable" });
     if (!transactionID) throw new Error("The content release needs a database transaction.");
     try {
-      await release({ transactionID });
+      if (publishStaged) await publishStagedGuides({ transactionID });
+      else await release({ transactionID });
       if (apply) {
         await client.db.upsert({
           collection: "payload-kv", where: { key: { equals: marker } }, data: { key: marker, data: true },
