@@ -28,6 +28,6 @@ export default buildConfig({
   secret: process.env.PAYLOAD_SECRET || "",
   typescript: { outputFile: path.join(root, "cms/payload-types.ts") },
   email: process.env.RESEND_API_KEY && sender ? resendAdapter({ apiKey: process.env.RESEND_API_KEY, defaultFromAddress: sender.match(/<([^>]+)>/)?.[1] ?? sender, defaultFromName: "Basenote Solutions" }) : () => ({ name: "disabled", defaultFromName: "Basenote", defaultFromAddress: "cms@localhost.invalid", sendEmail: async () => { throw new Error("Configure Resend to send CMS account emails."); } }),
-  plugins: testMedia ? [] : [vercelBlobStorage({ collections: { media: true }, token: process.env.BLOB_READ_WRITE_TOKEN, alwaysInsertFields: true })],
+  plugins: [vercelBlobStorage({ collections: { media: true }, enabled: !testMedia, token: process.env.BLOB_READ_WRITE_TOKEN, alwaysInsertFields: true })],
   graphQL: { disable: true }, upload: { limits: { fileSize: 3 * 1024 * 1024 }, abortOnLimit: true }, sharp
 });

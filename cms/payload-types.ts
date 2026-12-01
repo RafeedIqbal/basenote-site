@@ -214,6 +214,8 @@ export interface Media {
   sourcePath?: string | null;
   sourceWidth?: number | null;
   sourceHeight?: number | null;
+  prefix?: string | null;
+  _objectKey?: string | null;
   updatedAt: string;
   createdAt: string;
   url?: string | null;
@@ -407,6 +409,8 @@ export interface MediaSelect<T extends boolean = true> {
   sourcePath?: T;
   sourceWidth?: T;
   sourceHeight?: T;
+  prefix?: T;
+  _objectKey?: T;
   updatedAt?: T;
   createdAt?: T;
   url?: T;
