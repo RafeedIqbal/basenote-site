@@ -43,7 +43,6 @@
   color: #fff;
   font-family: var(--font-body), sans-serif;
   font-size: 15px;
-  outline: none;
   transition: border-color 180ms ease, box-shadow 180ms ease;
 }
 

@@ -1,5 +1,4 @@
 import type { Metadata, Viewport } from "next";
-import { Lexend_Deca, Source_Serif_4, Space_Mono } from "next/font/google";
 
 import { isDraftPreview } from "@/lib/cms/public";
 import DraftNotice from "@/components/cms/DraftNotice";
@@ -12,28 +11,8 @@ import {
   SITE_TITLE
 } from "@/lib/site";
 
+import { fontVariables } from "../fonts";
 import "../globals.css";
-
-const sourceSerif = Source_Serif_4({
-  subsets: ["latin"],
-  display: "swap",
-  variable: "--font-serif"
-});
-
-const lexendDeca = Lexend_Deca({
-  preload: false,
-  subsets: ["latin"],
-  display: "swap",
-  variable: "--font-body"
-});
-
-const spaceMono = Space_Mono({
-  preload: false,
-  subsets: ["latin"],
-  display: "swap",
-  weight: ["400", "700"],
-  variable: "--font-mono"
-});
 
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_ORIGIN),
@@ -55,10 +34,7 @@ export default async function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html
-      lang="en-GB"
-      className={`${sourceSerif.variable} ${lexendDeca.variable} ${spaceMono.variable}`}
-    >
+    <html lang="en-GB" className={fontVariables}>
       <body>
         <a href="#main-content" className="skipLink">
           Skip to content

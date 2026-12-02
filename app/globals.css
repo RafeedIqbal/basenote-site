@@ -26,6 +26,10 @@ html {
   html {
     scroll-behavior: auto;
   }
+
+  .skipLink {
+    transition: none;
+  }
 }
 
 html.lenis,

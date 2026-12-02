@@ -208,7 +208,7 @@ export default function PrivateLabelGuidePage() {
       <header id="guide-intro" className={styles.cover} tabIndex={-1}>
         <div className={styles.coverTop}>
           <Link href="/private-label" className={styles.back}>
-            ← {content.back}
+            <span aria-hidden="true">←</span> {content.back}
           </Link>
           <span className={styles.eyebrow}>{content.metadata.title}</span>
         </div>

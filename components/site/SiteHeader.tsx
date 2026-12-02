@@ -87,7 +87,7 @@ export default function SiteHeader({ items }: { items: readonly NavItem[] }) {
               alt=""
               width={30}
               height={30}
-              priority={!privateLabel}
+              loading={privateLabel ? undefined : "eager"}
             />
           </Link>
 

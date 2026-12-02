@@ -59,18 +59,23 @@ export default function PageShell({
     () => {
       const media = gsap.matchMedia();
       media.add("(prefers-reduced-motion: no-preference)", () => {
+        const root = rootRef.current;
+        if (!root) return;
         const fold = window.innerHeight * 0.9;
+        const pending = new Map<Element, gsap.core.Tween>();
         gsap.utils
-          .toArray<HTMLElement>("[data-reveal]", rootRef.current)
+          .toArray<HTMLElement>("[data-reveal]", root)
           .forEach((element) => {
             // Server-rendered content already on screen must not vanish when hydration
             // starts its reveal; page heroes get a CSS entrance from first paint instead.
-            if (element.getBoundingClientRect().top < fold) return;
-            gsap.fromTo(
+            if (element.getBoundingClientRect().top < fold || element.contains(document.activeElement)) return;
+            // Fade with opacity alone: `visibility: hidden` would take the links, fields and
+            // FAQ toggles in a waiting block out of the tab order and in-page search.
+            pending.set(element, gsap.fromTo(
               element,
-              { autoAlpha: 0, y: 26 },
+              { opacity: 0, y: 26 },
               {
-                autoAlpha: 1,
+                opacity: 1,
                 y: 0,
                 duration: 0.9,
                 ease: "power3.out",
@@ -80,8 +85,26 @@ export default function PageShell({
                   once: true,
                 },
               },
-            );
+            ));
           });
+        // Content reached by keyboard, skip link or hash is shown at once, not after a scroll.
+        const show = (node: EventTarget | null) => {
+          let element = node instanceof Element ? node.closest("[data-reveal]") : null;
+          while (element) {
+            pending.get(element)?.progress(1);
+            pending.delete(element);
+            element = element.parentElement?.closest("[data-reveal]") ?? null;
+          }
+        };
+        const showFocused = (event: FocusEvent) => show(event.target);
+        const showHashTarget = () => show(getHashTarget(window.location.hash));
+        root.addEventListener("focusin", showFocused);
+        window.addEventListener("hashchange", showHashTarget);
+        showHashTarget();
+        return () => {
+          root.removeEventListener("focusin", showFocused);
+          window.removeEventListener("hashchange", showHashTarget);
+        };
       });
       return () => media.revert();
     },

@@ -18,6 +18,8 @@ const securityHeaders = [
 const nextConfig: NextConfig = {
   poweredByHeader: false,
   experimental: {
+    // Serves app/global-not-found.tsx for unmatched URLs; the site and the CMS have separate root layouts.
+    globalNotFound: true,
     serverActions: { bodySizeLimit: "4mb" }
   },
   images: {
