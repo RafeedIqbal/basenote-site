@@ -1,7 +1,7 @@
 import { pageRoutes } from "@/data/site-routes";
 import type { Metadata } from "next";
 
-import { socialLinks, type JournalArticle } from "@/data/site-content";
+import { articleShareImages, socialLinks, type JournalArticle } from "@/data/site-content";
 import { SITE_DESCRIPTION, SITE_LOGO, SITE_NAME, SITE_ORIGIN, SITE_SHORT_NAME, SITE_SOCIAL_IMAGE } from "@/lib/site-brand";
 
 export * from "@/lib/site-brand";
@@ -18,7 +18,12 @@ export function createPageMetadata(page: PageMetadataInput | JournalArticle): Me
   const { description, path, title } = page;
   const article = "published" in page ? page : undefined;
   const pageTitle = `${title} | ${SITE_NAME}`;
-  const image = article ? { url: article.image.src, width: article.image.width, height: article.image.height, alt: article.image.alt } : SITE_SOCIAL_IMAGE;
+  const image = article ? {
+    url: articleShareImages.get(article.image.src) ?? article.image.src,
+    width: article.image.width,
+    height: article.image.height,
+    alt: article.image.alt,
+  } : SITE_SOCIAL_IMAGE;
 
   return {
     title: {

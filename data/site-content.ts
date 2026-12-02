@@ -8,6 +8,14 @@ export {
   privateLabelArticle, starterArticle, type JournalArticle
 } from "./site-editorial";
 
+export const articleShareImages: ReadonlyMap<string, string> = new Map([
+  ["/media/basenote-handoff/editorial-2.png", "/media/basenote-handoff/editorial-2.jpg"],
+  ["/media/basenote-handoff/editorial-3.png", "/media/basenote-handoff/editorial-3.jpg"],
+  ["/media/basenote-handoff/lab.png", "/media/basenote-handoff/lab.jpg"],
+  ["/media/basenote-handoff/product-1.png", "/media/basenote-handoff/product-1.jpg"],
+  ["/media/private-label/portfolio/alpac.png", "/media/private-label/portfolio/alpac.jpg"],
+]);
+
 export type NavItem = {
   href: string;
   label: string;
