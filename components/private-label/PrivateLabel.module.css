@@ -79,6 +79,25 @@
     serif;
   letter-spacing: -0.04em;
 }
+.manufacturingHeading {
+  justify-content: space-between;
+  gap: 32px 72px;
+  margin: 28px 0 0;
+}
+.manufacturingHeading h2 {
+  max-width: 13ch;
+  text-wrap: balance;
+}
+.manufacturingHeading > div {
+  flex: 0 1 520px;
+  padding-top: 10px;
+}
+.manufacturingHeading p {
+  margin: 0;
+  color: #c4b4ab;
+  font-size: 16px;
+  line-height: 1.85;
+}
 .audienceGrid {
   position: relative;
   display: grid;
@@ -394,6 +413,15 @@
   }
   .manufacturingHeading {
     flex-direction: column;
+    gap: 20px;
+    margin: 20px 0 0;
+  }
+  .manufacturingHeading > div {
+    flex: none;
+    padding-top: 0;
+  }
+  .manufacturingHeading p {
+    font-size: 15px;
   }
   .panelSummary {
     padding: 24px;

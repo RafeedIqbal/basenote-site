@@ -261,10 +261,18 @@ export default function PrivateLabelHero({ mobilePoster }: { mobilePoster: strin
         const bounds = section.getBoundingClientRect();
         let nearHero = bounds.bottom >= -400 && bounds.top <= window.innerHeight + 400;
         let engaged = !mobile || window.scrollY > 0;
+        // A hidden tab defers or suspends media work, which would read as a
+        // failed decoder. Load and judge the clips only while the page shows.
         const syncLoading = () => {
-          if (nearHero) sequence?.prime();
-          sequence?.setActive(nearHero && engaged);
+          const visible = document.visibilityState === "visible";
+          if (nearHero && visible) sequence?.prime();
+          sequence?.setActive(nearHero && engaged && visible);
         };
+        const onVisibility = () => {
+          if (document.visibilityState === "visible") sequence?.retry();
+          syncLoading();
+        };
+        document.addEventListener("visibilitychange", onVisibility);
         const onFirstScroll = () => { engaged = true; syncLoading(); };
         if (!engaged) window.addEventListener("scroll", onFirstScroll, { passive: true, once: true });
         syncLoading();
@@ -284,6 +292,7 @@ export default function PrivateLabelHero({ mobilePoster }: { mobilePoster: strin
         heading.addEventListener("focusin", focusCopy);
         match.add(() => () => {
           observer.disconnect();
+          document.removeEventListener("visibilitychange", onVisibility);
           window.removeEventListener("scroll", onFirstScroll);
           heading.removeEventListener("focusin", focusCopy);
         });

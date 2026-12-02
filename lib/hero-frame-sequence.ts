@@ -83,6 +83,19 @@ export class HeroFrameSequence {
     }
   }
 
+  // A hidden tab can stall decoding past a clip's deadline. Forget those
+  // failures when the page returns so the bottle gets a fresh attempt.
+  retry() {
+    if (this.disposed) return;
+    this.failed.clear();
+    this.failedDetail.clear();
+    if (this.primed) this.prime();
+    if (this.active) {
+      this.loadClip("complete");
+      this.drive();
+    }
+  }
+
   setTier(tier: HeroTier) {
     if (this.disposed || tier === this.tier) return;
     this.release();

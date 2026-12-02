@@ -197,3 +197,13 @@ test("visibility pauses paints without throwing away downloads and disposal clos
   assert.equal(bitmap.closed, 1); assert.equal(quick.closed, 1); assert.equal(fine.closed, 1);
   assert.ok(h.clips.every((c) => c.signal.aborted));
 });
+
+test("clips that stalled while the page was hidden load again on return", async (t) => {
+  const h = setup(t); h.sequence.setActive(true); h.sequence.setActive(false);
+  h.clips[0].task.reject(Error("stalled")); h.clips[1].task.reject(Error("stalled")); await h.tick();
+  assert.equal(h.errors(), 0);
+  h.sequence.retry(); h.sequence.setActive(true); await h.tick();
+  assert.equal(h.errors(), 0); assert.equal(h.clips.length, 4);
+  h.movie(2); await h.tick();
+  assert.equal(h.paints.at(-1)?.index, 0);
+});
