@@ -326,13 +326,13 @@ type LegalSection = {
 };
 
 export function LegalPage({
-  draft = true,
+  eyebrow,
   intro,
   lastUpdated,
   sections,
   title
 }: {
-  draft?: boolean;
+  eyebrow: string;
   intro: string;
   lastUpdated: string;
   sections: ReadonlyArray<LegalSection>;
@@ -342,7 +342,7 @@ export function LegalPage({
     <SiteFrame>
       <section className={`${styles.listingHero} ${styles.toneBlack}`}>
         <div className={styles.container}>
-          <Eyebrow>{draft ? "Draft legal page" : "Your privacy"}</Eyebrow>
+          <Eyebrow>{eyebrow}</Eyebrow>
           <h1 data-reveal="">{title}</h1>
           <p className={styles.legalIntro} data-reveal="">{intro}</p>
         </div>
@@ -353,7 +353,6 @@ export function LegalPage({
           <div className={styles.legalMeta}>
             <Eyebrow>Last updated</Eyebrow>
             <strong>{lastUpdated}</strong>
-            {draft && <p>This page is a launch-preparation draft and should be reviewed with legal counsel before final publication.</p>}
           </div>
           <div className={styles.legalSections}>
             {sections.map((section) => (

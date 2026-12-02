@@ -1,4 +1,5 @@
 export const privacy = {
+  eyebrow: "Your privacy",
   title: "Privacy Policy",
   intro: "How Basenote Solutions uses personal information from website visitors, enquiries and Meta lead forms, the choices you have, and how to contact us.",
   lastUpdated: "17 November 2026",
@@ -85,10 +86,12 @@ export const privacy = {
 };
 
 export const terms = {
+  eyebrow: "Website terms",
   title: "Terms",
-  intro: "These draft terms outline the general rules for using the Basenote Solutions website and engaging with the information published here before any formal project agreement is signed.",
-  lastUpdated: "March 28, 2026",
-  metadata: { title: "Terms", description: "Draft terms for the Basenote Solutions website, enquiry workflow, and general use of published content and materials." },
+  intro: "These terms set out the rules for using the Basenote Solutions website and the information published on it. They apply alongside any written agreement you sign with us for a specific project.",
+  lastUpdated: "3 December 2026",
+  metadata: { title: "Terms", description: "Terms of use for the Basenote Solutions website: acceptable use, service information, intellectual property, liability and governing law." },
+  // The CMS stores edited text by position, so add new sections at the end rather than reordering.
   sections: [
     {
       title: "Use of the Website",
@@ -112,10 +115,47 @@ export const terms = {
       ]
     },
     {
-      title: "Liability and Draft Status",
+      title: "Our Liability",
       body: [
-        "This draft terms page is intended for launch preparation and should be reviewed before being relied on as a final legal document. It does not replace a service agreement, manufacturing agreement, or project-specific statement of work.",
-        "Before launch, this page should be updated with governing-law, limitation-of-liability, and dispute-resolution language appropriate to the business structure and jurisdictions involved."
+        "We take care to keep this website accurate and available, but it is provided for general information, without any guarantee that it is complete, current, or free from errors or interruptions. Nothing on it is professional, regulatory, or legal advice. Please confirm anything you intend to rely on with us in writing.",
+        "Nothing in these terms excludes or limits our liability for death or personal injury caused by our negligence, for fraud or fraudulent misrepresentation, or for anything else that cannot be excluded or limited under English law. Subject to that, we are not liable for loss of profit, revenue, business, data, or goodwill, or for any indirect or consequential loss, arising from the use of this website or reliance on its content. If you are a consumer, your statutory rights are not affected."
+      ]
+    },
+    {
+      title: "Projects and Written Agreements",
+      body: [
+        "These terms cover the website only. Manufacturing, design, development, and software work is governed by the quotation, order confirmation, or agreement issued for that project. Where one of those documents conflicts with these terms, that document takes priority."
+      ]
+    },
+    {
+      title: "Third-Party Links and Services",
+      body: [
+        "This website links to services run by others, including booking, social media, and client websites. The links are provided for convenience. We do not control those services and are not responsible for their content, availability, or privacy practices."
+      ]
+    },
+    {
+      title: "Enquiries and Privacy",
+      body: [
+        "Information you send through our forms is handled as described in our [Privacy Policy](/privacy-policy)."
+      ]
+    },
+    {
+      title: "Changes to These Terms",
+      body: [
+        "We may update these terms as the website and our services change. The date on this page identifies the current version, and the version published when you use the website is the one that applies."
+      ]
+    },
+    {
+      title: "Governing Law",
+      body: [
+        "These terms, and any dispute or claim arising from them or from your use of this website, are governed by the law of England and Wales. The courts of England and Wales have exclusive jurisdiction, except that a consumer resident in Scotland or Northern Ireland may also bring proceedings in their local courts."
+      ]
+    },
+    {
+      title: "Who We Are",
+      body: [
+        "This website is operated by BASENOTE SOLUTIONS LTD, trading as Basenote Solutions, a company registered in England and Wales under company number 16514935. Our registered office is 3 The Ridgeway, Chatham, United Kingdom, ME4 6PD.",
+        "Questions about these terms can be sent to [marketing@basenotesolutions.com](mailto:marketing@basenotesolutions.com?subject=Website%20terms)."
       ]
     }
   ]

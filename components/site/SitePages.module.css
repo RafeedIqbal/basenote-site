@@ -1003,15 +1003,6 @@
   font-size: 22px;
 }
 
-.legalMeta p {
-  margin: 14px 0 0;
-  padding: 18px;
-  border: 1px solid rgba(255, 255, 255, 0.12);
-  color: #8f8f8f;
-  font-size: 13px;
-  line-height: 1.6;
-}
-
 .legalSections {
   display: grid;
   gap: 42px;

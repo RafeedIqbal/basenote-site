@@ -353,6 +353,7 @@ export const footerGroups = [
       { label: "Blogs", href: "/blogs" },
       { label: "Case Studies", href: "/case-studies" },
       { label: "Privacy Policy", href: "/privacy-policy" },
+      { label: "Terms", href: "/terms" },
     ],
   },
 ] as const;

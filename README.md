@@ -65,7 +65,7 @@ Tokens are single-use. Each form disables submission until verified, clears veri
 
 ### Privacy choices
 
-The published `/privacy-policy` covers the company, enquiry delivery, Meta lead forms and CRM conversion reports, providers, retention criteria and privacy/deletion requests. Its contact uses `contactDetails.email`; Terms retain their separate draft status.
+The published `/privacy-policy` covers the company, enquiry delivery, Meta lead forms and CRM conversion reports, providers, retention criteria and privacy/deletion requests. Its contact uses `contactDetails.email`. The published `/terms` covers website use, liability and governing law, and is linked from the footer. The CMS stores edited legal text by section position, so append new sections instead of reordering them.
 
 `PrivacyChoices` keeps Google Analytics (through GTM) and Meta Pixel off until their individual purpose is accepted. No tracking fallback runs without JavaScript. The versioned, first-party `bn_privacy` cookie records the choice for 180 days; the footer reopens the controls. Withdrawal removes the corresponding accessible first-party cookies and refreshes the page to stop previously loaded SDKs. Google advertising consent stays denied in the current analytics-only GTM container. Review these controls before changing container purposes or adding tags.
 
