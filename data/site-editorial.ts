@@ -61,7 +61,7 @@ export const starterArticle: JournalArticle = {
     {
       id: "choose-a-first-run", heading: "Choose the next commitment",
       paragraphs: [
-        "Basenote’s digital Starter Kit includes a brand website, product mockups, social content for the waitlist and sampling with our perfumer. The second tier adds a UK-made batch of 10–50 units. It suits founders who already know whom they would put those bottles in front of. We quote each tier on enquiry.",
+        "Basenote’s Starter Kit comes in three packages. Fragrance Workshop develops the scent with our perfumer over two rounds of sampling. Digital Launch adds a branded website with a waitlist and digital mockups. Digital + Sample Batch adds a UK-made batch of 10–20 finished units. It suits founders who already know whom they would put those bottles in front of. We quote each package on enquiry.",
         "Read the responses together before deciding. Strong sign-ups followed by lukewarm wear feedback point back to the scent. Enthusiastic wearers who would hesitate at the proposed price give you a packaging or pricing question. When people like wearing it and want to buy at a price you can deliver, take that evidence into a private label manufacturing brief."
       ],
       links: [{ href: "/private-label", label: "Explore private label perfume manufacturing" }, { href: "/perfume-brand-websites", label: "Compare a waitlist site with a full perfume storefront" }]

@@ -99,7 +99,7 @@ export const services: ServiceCard[] = [
     accent: "sage",
     eyebrow: "01",
     title: "Fragrance Brand Starter Kit",
-    description: "Test your scent with a perfumer, a brand website and a waitlist. Add a small UK sample batch when you need bottles for early customers.",
+    description: "Choose from three packages: a fragrance workshop with our perfumer, a digital launch with a brand website and waitlist, or a small UK-made sample batch for early supporters.",
     href: "/starter-kit",
   },
   {
@@ -200,22 +200,29 @@ export const blendBars = [
 
 export const starterKit = {
   title: "Fragrance Brand Starter Kit",
-  description: "Develop a scent with our perfumer and test demand with your own brand website and waitlist. Choose the digital kit or add a UK-made sample batch of 10–50 units. We quote both tiers individually.",
-  metadata: "Launch a fragrance brand with perfumer sampling, a website, mockups and waitlist content, with an optional 10–50-unit UK sample batch.",
-  tiers: [
+  description: "Develop a signature scent with our perfumer, then choose how far to take it: a fragrance workshop, a digital launch with your own website and waitlist, or a UK-made sample batch of 10–20 units. We quote each package individually.",
+  metadata: "Choose from three Starter Kit packages: a perfumer-led fragrance workshop, a branded website with a waitlist and mockups, or a UK-made batch of 10–20 units.",
+  // Published text is stored by position, so this list has its own key: text saved for the earlier two-tier list cannot land on these cards.
+  packages: [
     {
-      title: "Digital",
-      description: "For founders and creators who want to put a fragrance idea in front of an audience.",
-      includes: ["Fragrance sampling with our perfumer", "A website for your brand and waitlist", "Product mockups and social content for the launch"],
+      title: "Fragrance Workshop",
+      description: "For founders ready to turn a fragrance idea into a signature scent.",
+      includes: ["Fragrance development workshop", "Two rounds of sampling, up to five samples per round", "A 50ml bottle of your final fragrance", "Guidance on progressing to manufacturing"],
+    },
+    {
+      title: "Digital Launch",
+      description: "For founders ready to introduce their fragrance brand and build an audience.",
+      includes: ["Everything in Fragrance Workshop", "A branded website with waitlist functionality", "Digital product and packaging mockups"],
     },
     {
       title: "Digital + Sample Batch",
-      description: "For founders ready to give early supporters a bottle to wear and talk about.",
-      includes: ["Everything in the digital kit", "A UK-made run of 10–50 units", "A collector’s bottle with a question-mark label for early fans"],
+      description: "For founders ready to put their fragrance into the hands of early supporters.",
+      includes: ["Everything in Digital Launch", "A UK-made batch of 10–20 finished perfume units", "Products for audience testing, gifting and market validation"],
     },
   ],
-  pricing: "Both tiers are quoted individually. Tell us who you want to reach, the scent you have in mind and whether you want bottles for sampling.",
-  shop: { title: "Ready to sell through your own store?", description: "The kit gives your audience a place to join the waitlist. When you have stock to sell, commission a Shopify or bespoke e-commerce store as an upgrade or a standalone build.", href: "/perfume-brand-websites", label: "Explore perfume e-commerce websites" },
+  packageEnquiryLabel: "Get in touch",
+  pricing: "Each package is quoted individually. Tell us who you want to reach, the scent you have in mind and which package suits your launch.",
+  shop: { title: "Ready to sell through your own store?", description: "Digital Launch gives your audience a place to join the waitlist. When you have stock to sell, commission a Shopify or bespoke e-commerce store as an upgrade or a standalone build.", href: "/perfume-brand-websites", label: "Explore perfume e-commerce websites" },
   nextTitle: "Ready for a production run?",
   nextDescription: "When your wear tests and waitlist give you the confidence to order stock, we can develop the finished bottle, packaging and fragrance through Private Label.",
 };
@@ -283,7 +290,7 @@ export const teamMembers = [
 export const homeFaqs: FaqItem[] = [
   {
     question: "Can I test a perfume brand before ordering a full production run?",
-    answer: "Yes. The Starter Kit includes a brand website, product mockups, waitlist content and sampling with our perfumer. You can also add a UK-made batch of 10–50 units. Both tiers are priced on enquiry.",
+    answer: "Yes. The Starter Kit comes in three packages. Fragrance Workshop develops your scent with our perfumer over two rounds of sampling. Digital Launch adds a branded website with a waitlist and digital mockups. Digital + Sample Batch adds a UK-made batch of 10–20 finished units. Each package is priced on enquiry.",
   },
   {
     question: "What is the minimum order quantity for private label?",

@@ -10,6 +10,10 @@ import { starterArticle as originalArticle } from "@/data/site-content";
 
 export const generateMetadata = () => pageMetadata("starter-kit");
 
+// The contact form keeps its single "Starter Kit" interest; the package name travels in the pre-filled message.
+const packageEnquiryHref = (title: string) =>
+  `/contact?interest=${encodeURIComponent("Starter Kit")}&brief=${encodeURIComponent(`I’m interested in the ${title} package.`)}`;
+
 export default async function Page() {
   const [starterKit, related] = await Promise.all([getPage("starter-kit"), findArticle(originalArticle.path)]);
   const starterArticle = related ?? originalArticle;
@@ -28,12 +32,14 @@ export default async function Page() {
         </header>
         <section className={styles.kitSection} aria-labelledby="kit-options">
           <h2 id="kit-options">{starterKit.optionsTitle}</h2>
-          <div className={styles.tiers}>
-            {starterKit.tiers.map((tier) => (
-              <section key={tier.title}>
-                <h3>{tier.title}</h3>
-                <p>{tier.description}</p>
-                <ul>{tier.includes.map((item) => <li key={item}>{item}</li>)}</ul>
+          <div className={styles.packages}>
+            {starterKit.packages.map((option) => (
+              <section key={option.title}>
+                <h3>{option.title}</h3>
+                <p>{option.description}</p>
+                <ul>{option.includes.map((item) => <li key={item}>{item}</li>)}</ul>
+                <Link href={packageEnquiryHref(option.title)} className={`${common.secondaryButton} ${styles.packageAction}`}
+                  aria-label={`${starterKit.packageEnquiryLabel}: ${option.title}`}>{starterKit.packageEnquiryLabel}</Link>
               </section>
             ))}
           </div>

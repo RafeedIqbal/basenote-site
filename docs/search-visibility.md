@@ -6,7 +6,7 @@ The primary audience is an English-speaking fragrance buyer. Private label manuf
 | --- | --- | --- |
 | Commission finished private label perfume | `/private-label` | Manufacturing stages, UAE partner, typical minimum of 500 units per fragrance and indicative 8–12 weeks. Request a project quote with the fragrance, components and destination. |
 | Commission a Shopify or bespoke fragrance shop | `/perfume-brand-websites` | ALPAC London storefront and case study. Enquire about a standalone build or a Starter Kit upgrade. |
-| Test demand for a first fragrance | `/starter-kit` | Two individually quoted tiers, waitlist website and optional UK sample production. Select Starter Kit on the enquiry. |
+| Test demand for a first fragrance | `/starter-kit` | Three individually quoted packages: a fragrance workshop, a waitlist website and UK sample production. Select Starter Kit on the enquiry. |
 | Source or develop fragrance oil in bulk | `/wholesale-fragrance-oils` | Sourcing versus bespoke creation, 10 kg per oil and an indicative 2–10 weeks. Brief the application, each oil and its quantity. |
 | Run an in-store perfume blending counter | `/blend-engine` | Staff consultation, trial and production ticket. Discuss a retail location. |
 | Connect factory purchasing, stock and production | `/perfume-manufacturing-erp` | Worked example linking a formula revision, lots, work order and filling handover. Request a workflow demo. |
