@@ -552,20 +552,6 @@
   top: 43px;
   bottom: 0;
 }
-.stepNumber {
-  position: relative;
-  display: grid;
-  place-items: center;
-  width: 46px;
-  height: 46px;
-  border: 1px solid #b979515c;
-  border-radius: 50%;
-  font:
-    13px var(--font-mono),
-    monospace;
-  color: #d6a68c;
-  background: #221b15;
-}
 .timeline h3 {
   font-size: 26px;
   margin: 6px 0 14px;
@@ -575,21 +561,6 @@
 }
 .timeline > li:last-child {
   padding-bottom: 0;
-}
-.stepPoints {
-  padding-left: 20px;
-  color: #cbb5a6;
-  line-height: 1.9;
-  font-size: 16px;
-  columns: 2;
-  margin: 18px 0 24px;
-}
-.stepPoints li {
-  break-inside: avoid;
-  padding-right: 20px;
-}
-.chapter p.stepNote {
-  color: #e7b89b;
 }
 .formDisclosure > summary,
 .primaryButton {
@@ -789,11 +760,6 @@
     grid-template-columns: 38px minmax(0, 1fr);
     gap: 18px;
   }
-  .stepNumber {
-    width: 38px;
-    height: 38px;
-    font-size: 12px;
-  }
   .timeline > li:not(:last-child)::before {
     left: 18px;
     top: 37px;
@@ -801,9 +767,6 @@
   .timeline h3 {
     font-size: 25px;
     margin-top: 2px;
-  }
-  .stepPoints {
-    columns: 1;
   }
   .formPanel {
     padding: 25px 20px;

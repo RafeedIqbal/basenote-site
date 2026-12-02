@@ -25,3 +25,5 @@ pnpm-debug.log*
 .env    
 .env*
 .vinext/
+# TypeScript incremental build cache
+*.tsbuildinfo

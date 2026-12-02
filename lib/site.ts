@@ -123,7 +123,3 @@ export function createSiteStructuredData(description: string = SITE_DESCRIPTION,
     ]
   };
 }
-
-export function getCurrentYear() {
-  return new Date().getFullYear();
-}

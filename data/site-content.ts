@@ -1,4 +1,5 @@
 export { perfumeWebsites, wholesaleOils, factoryErp, type CommercialOffer } from "./commercial-offers";
+export { statusPages, type StatusPageCopy } from "./status-pages";
 import guideOptions from "./private-label-options.json";
 import { alpacCasePath, blendArticle, starterArticle } from "./site-editorial";
 
@@ -200,7 +201,7 @@ export const blendBars = [
 export const starterKit = {
   title: "Fragrance Brand Starter Kit",
   description: "Develop a scent with our perfumer and test demand with your own brand website and waitlist. Choose the digital kit or add a UK-made sample batch of 10–50 units. We quote both tiers individually.",
-  metadata: "Launch a fragrance brand with perfumer sampling, a website, mockups and waitlist content. Compare the digital Starter Kit and the optional 10–50-unit UK sample batch.",
+  metadata: "Launch a fragrance brand with perfumer sampling, a website, mockups and waitlist content, with an optional 10–50-unit UK sample batch.",
   tiers: [
     {
       title: "Digital",
@@ -233,7 +234,7 @@ export const blendEngine = {
 export const alchemyEngine = {
   title: "AI fragrance formulation software",
   description: "Alchemy Engine helps perfumers and fragrance houses turn a scent brief into candidate formulas, compare revisions and record bench feedback. Enquire about a commercial implementation for your formulation team.",
-  metadata: "Explore commercial AI fragrance formulation software for perfumers and fragrance houses. Follow the brief, compare candidate formulas and evaluate revisions at the bench.",
+  metadata: "AI fragrance formulation software for perfumers and fragrance houses. Follow a brief, compare candidate formulas and evaluate revisions at the bench.",
   enquiry: { href: "/contact?interest=Alchemy%20Engine", label: "Discuss Alchemy Engine" },
   erp: { href: "/perfume-manufacturing-erp", label: "Explore perfume factory ERP" },
   stages: [
@@ -254,7 +255,7 @@ export const teamMembers = [
     name: "Taseen Ahmed Choudhury",
     role: "Founder & CEO",
     description:
-      "Entrepreneur across perfumery and tech. Founder of TAC Perfumes, Base Note Solutions and Arizmi Labs.",
+      "Entrepreneur across perfumery and tech. Founder of TAC Perfumes, Basenote Solutions and Arizmi Labs.",
   },
   {
     initial: "A",
@@ -268,7 +269,7 @@ export const teamMembers = [
     name: "Mish",
     role: "Branding Lead",
     description:
-      "Manages brand creation and visual identity for Base Note clients.",
+      "Manages brand creation and visual identity for Basenote clients.",
   },
   {
     initial: "R",

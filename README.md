@@ -78,10 +78,11 @@ Website intake reads Meta cookies and passes IP/user agent only after an explici
 | Public routes, site origin, shared metadata | `lib/site.ts`, `app/`, `app/sitemap.ts` |
 | Favicons, social artwork, manifest and structured data | [Brand metadata workflow](docs/brand-metadata.md), `scripts/generate-brand-assets.mjs` |
 | Marketing copy, navigation, links, media and FAQs | `data/site-content.ts` |
-| Main page views | `components/site/SitePages.tsx` and its CSS Module |
+| Main page views | `components/site/SitePages.tsx` and its CSS Module; the contact view is `components/site/ContactPage.tsx` |
 | Shared header, footer, forms and FAQ behavior | `components/site/` |
 | Private Label page and guide | `components/private-label/` |
-| Fonts and global tokens | `app/(site)/layout.tsx`, `app/globals.css` |
+| Fonts and global tokens | `app/fonts.ts`, `app/(site)/layout.tsx`, `app/globals.css` |
+| 404 and error pages | `app/global-not-found.tsx`, `app/(site)/not-found.tsx`, `app/(site)/error.tsx`, `app/global-error.tsx`, `components/site/StatusPage.tsx`, `data/status-pages.ts` |
 | Scrolling, anchors and animation registration | `components/SmoothScroll.tsx`, `lib/scroll.ts`, `lib/gsap.ts` |
 | Contact validation, delivery and image uploads | `lib/contact-submission.ts`, `lib/contact-delivery.ts`, `lib/contact-form-guard.ts`, `lib/private-label-project.ts` |
 

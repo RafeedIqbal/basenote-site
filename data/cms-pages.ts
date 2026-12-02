@@ -60,7 +60,7 @@ export const pageTemplates = {
   contact: {
     title: "Let's Talk", introduction: "Tell us what you're working on and we'll come back to you within one business day.",
     booking: contactDetails.booking, emailLabel: contactDetails.emailLabel,
-    metadata: { title: "Contact", description: "Tell us what you're working on and we'll come back to you soon." }
+    metadata: { title: "Contact", description: "Tell us about your fragrance brand, private label project or software enquiry. We reply within one business day, or you can book a call." }
   },
   privacy, terms,
   shared: { navigation, footer: footerGroups, social: socialLinks, tagline: SITE_TAGLINE }

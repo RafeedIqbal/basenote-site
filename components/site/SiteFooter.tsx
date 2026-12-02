@@ -2,6 +2,7 @@ import Image from "next/image";
 import Link from "next/link";
 
 import { getPage } from "@/lib/cms/public";
+import { SITE_NAME } from "@/lib/site-brand";
 import CurrentYear from "./CurrentYear";
 import { CookieSettings } from "./PrivacyChoices";
 
@@ -41,7 +42,7 @@ export default async function SiteFooter({ overlay = false }: { overlay?: boolea
         </div>
 
         <div className={styles.footerBottom}>
-          <span>© <CurrentYear buildYear={new Date().getFullYear()} /> Base Note Solutions. All rights reserved.</span>
+          <span>© <CurrentYear buildYear={new Date().getFullYear()} /> {SITE_NAME}. All rights reserved.</span>
           <CookieSettings />
           <nav className={styles.socialLinks} aria-label="Social media">
             {socialLinks.map((social) => (

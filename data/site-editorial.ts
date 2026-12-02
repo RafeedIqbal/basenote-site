@@ -172,7 +172,7 @@ export const alchemyArticle: JournalArticle = {
   path: "/blogs/perfume-manufacturing-erp-from-brief-to-batch",
   topic: "Factory ERP",
   title: "How Perfume Manufacturing ERP Tracks a Formula from Brief to Batch",
-  description: "Follow a fragrance brief through formula revisions, stock reservations and factory work orders. See how Factory ERP connects production records and how Alchemy supports the perfumer’s bench trials.",
+  description: "Follow a fragrance brief through formula revisions, stock reservations and factory work orders, with Factory ERP for records and Alchemy for bench trials.",
   published: "2026-11-18",
   image: { src: "/media/basenote-handoff/product-1.png", alt: "Stainless-steel vessels and pipework in a fragrance production facility", width: 1536, height: 1024 },
   introduction: "A client approves the second version of a perfume. Purchasing has already priced materials for the first, and the factory is waiting for a filling date. The practical question for the operations team is which formula, stock and instructions now belong to this order. Here is how that handover can work in Basenote’s Factory ERP.",
