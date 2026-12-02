@@ -4,7 +4,7 @@ import { useEffect, useRef, useState, type FormEvent } from "react";
 
 import { submitContactForm } from "@/app/actions/contact";
 import FormGuardFields from "@/components/contact/FormGuardFields";
-import TurnstileField, { type TurnstileHandle } from "@/components/contact/TurnstileField";
+import TurnstileField, { type EmailFallback, type TurnstileHandle } from "@/components/contact/TurnstileField";
 import { TURNSTILE_RESPONSE_FIELD } from "@/lib/turnstile-constants";
 
 import styles from "./InquiryForm.module.css";
@@ -13,12 +13,14 @@ import { enquiryInterests } from "@/lib/enquiry-interest";
 import { reportEnquiryEvent } from "@/lib/site-analytics";
 
 type InquiryFormProps = {
+  emailFallback: EmailFallback;
   defaultInterest?: string;
   defaultMessage?: string;
   variant?: "compact" | "full";
 };
 
 export default function InquiryForm({
+  emailFallback,
   defaultInterest = "",
   defaultMessage = "",
   variant = "full"
@@ -166,7 +168,7 @@ export default function InquiryForm({
               {error.message}
             </p>
           ) : null}
-          <TurnstileField ref={turnstileRef} onVerifiedChange={setVerified} disabled={isSubmitting} />
+          <TurnstileField ref={turnstileRef} emailFallback={emailFallback} onVerifiedChange={setVerified} disabled={isSubmitting} />
           <button className={styles.submit} type="submit" disabled={isSubmitting || !verified}>
             {isSubmitting ? "Sending…" : "Send enquiry"}
           </button>

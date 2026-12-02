@@ -1,5 +1,5 @@
 import { pageMetadata } from "@/lib/cms/public";
-import { ContactLandingPage } from "@/components/site/SitePages";
+import { ContactLandingPage } from "@/components/site/ContactPage";
 
 export const generateMetadata = () => pageMetadata("contact");
 

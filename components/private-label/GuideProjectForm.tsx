@@ -8,12 +8,12 @@ import { submitPrivateLabelProject } from "@/app/actions/private-label-project";
 import FormGuardFields from "@/components/contact/FormGuardFields";
 import TurnstileField, { type TurnstileHandle } from "@/components/contact/TurnstileField";
 import { TURNSTILE_RESPONSE_FIELD } from "@/lib/turnstile-constants";
-import { privateLabelGuide as initial } from "@/data/site-content";
-import { usePrivateGuide } from "./PrivateContent";
+import { useGuideForm, usePrivateGuide } from "./PrivateContent";
 import styles from "./PrivateLabelGuide.module.css";
 
 export default function GuideProjectForm() {
   const content = usePrivateGuide();
+  const { choices, emailFallback } = useGuideForm();
   const [pending, setPending] = useState(false);
   const [error, setError] = useState({ message: "", attempt: 0 });
   const [success, setSuccess] = useState(false);
@@ -159,7 +159,7 @@ export default function GuideProjectForm() {
                     content.packaging.paperTitle,
                     ...content.packaging.types.map((type) => type.title),
                   ].map((title, index) => (
-                    <option key={index} value={index === 0 ? initial.packaging.paperTitle : initial.packaging.types[index - 1].title}>{title}</option>
+                    <option key={index} value={choices.packaging[index]}>{title}</option>
                   ))}
                 </select>
               </label>
@@ -176,7 +176,7 @@ export default function GuideProjectForm() {
                 <select id="project-finish" name="finish" defaultValue="">
                   <option value="">{content.formFields.undecided}</option>
                   {content.components.finishes.map((finish, index) => (
-                    <option key={index} value={initial.components.finishes[index].title}>{finish.title}</option>
+                    <option key={index} value={choices.finishes[index]}>{finish.title}</option>
                   ))}
                 </select>
               </label>
@@ -185,13 +185,13 @@ export default function GuideProjectForm() {
                 <select
                   id="project-fragrance"
                   name="fragrance"
-                  defaultValue={initial.formFields.undecided}
+                  defaultValue={choices.undecided}
                 >
                   {[
                     ...content.fragrance.routes.map((route) => route.title),
                     content.formFields.undecided,
                   ].map((title, index) => (
-                    <option key={index} value={initial.fragrance.routes[index]?.title ?? initial.formFields.undecided}>{title}</option>
+                    <option key={index} value={choices.fragrance[index] ?? choices.undecided}>{title}</option>
                   ))}
                 </select>
               </label>
@@ -230,7 +230,7 @@ export default function GuideProjectForm() {
           <p className={styles.formStatus} role="status">
             {pending ? content.labels.sending : ""}
           </p>
-          <TurnstileField ref={turnstileRef} onVerifiedChange={setVerified} disabled={pending} />
+          <TurnstileField ref={turnstileRef} emailFallback={emailFallback} onVerifiedChange={setVerified} disabled={pending} />
           <button className={styles.primaryButton} type="submit" disabled={pending || !verified}>
             {pending ? content.labels.sending : content.final.submit}
             <ArrowIcon />

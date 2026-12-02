@@ -3,12 +3,12 @@
 import Image from "next/image";
 import { useEffect, useRef, useState } from "react";
 import { gsap, useGSAP } from "@/lib/gsap";
-import { privateLabel } from "@/data/site-content";
+import { usePrivateContent } from "./PrivateContent";
 import common from "./PrivateLabel.module.css";
 import styles from "./FeaturedProject.module.css";
 
-const content = privateLabel.featured;
 export default function FeaturedProject() {
+  const content = usePrivateContent().privateLabel.featured;
   const root = useRef<HTMLElement>(null);
   const dim = useRef<HTMLDivElement>(null);
   const video = useRef<HTMLVideoElement>(null);

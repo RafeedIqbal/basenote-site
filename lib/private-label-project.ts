@@ -1,5 +1,18 @@
 import { privateLabelGuide } from "../data/site-content";
 
+// Values the guide form submits. They stay tied to the built-in wording, so editing the
+// visible labels in the CMS never changes what the server accepts.
+export const projectChoiceValues = {
+  packaging: [
+    privateLabelGuide.packaging.paperTitle,
+    ...privateLabelGuide.packaging.types.map((type) => type.title),
+  ],
+  finishes: privateLabelGuide.components.finishes.map((finish) => finish.title),
+  fragrance: privateLabelGuide.fragrance.routes.map((route) => route.title),
+  undecided: privateLabelGuide.formFields.undecided,
+};
+export type ProjectChoiceValues = typeof projectChoiceValues;
+
 export const MAX_PROJECT_IMAGE_BYTES = 3 * 1024 * 1024;
 export const PROJECT_IMAGE_TYPES = ["image/jpeg", "image/png"];
 
@@ -47,17 +60,8 @@ export function parseProjectDetails(formData: FormData): ProjectResult {
   if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(values.email))
     return { ok: false, error: "Please enter a valid email address." };
   const allowlists = {
-    packaging: [
-      "",
-      privateLabelGuide.packaging.paperTitle,
-      ...privateLabelGuide.packaging.types.map((type) => type.title),
-      "Not sure yet",
-    ],
-    finish: [
-      "",
-      ...privateLabelGuide.components.finishes.map((finish) => finish.title),
-      "Not sure yet",
-    ],
+    packaging: ["", ...projectChoiceValues.packaging, "Not sure yet"],
+    finish: ["", ...projectChoiceValues.finishes, "Not sure yet"],
     fragrance: ["Inspired by", "Bespoke", "Not sure yet"],
   };
   for (const [field, options] of Object.entries(allowlists)) {

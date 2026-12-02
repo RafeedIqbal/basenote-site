@@ -3,12 +3,11 @@ import Link from "next/link";
 import OfferIdentity from "@/components/site/OfferIdentity";
 import { type CSSProperties } from "react";
 
-import { alchemyArticle as originalAlchemy, blendArticle as originalBlend, blendBars, contactDetails, type JournalArticle } from "@/data/site-content";
+import { alchemyArticle as originalAlchemy, blendArticle as originalBlend, blendBars, type JournalArticle } from "@/data/site-content";
 import { getOptionalPage, getPage, findArticle, getArticles } from "@/lib/cms/public";
 import { LegalCopy } from "./LegalCopy";
 import { formatArticleDate } from "@/lib/site";
 
-import InquiryForm from "./InquiryForm";
 import { SiteFrame, Eyebrow, SectionDivider } from "./shared";
 
 import styles from "./SitePages.module.css";
@@ -317,38 +316,6 @@ export async function CaseStudiesPage() {
       </section>
       <SectionDivider tone="red" />
       <PageCta tone="red" />
-    </SiteFrame>
-  );
-}
-
-export async function ContactLandingPage({
-  defaultInterest,
-  defaultMessage
-}: {
-  defaultInterest?: string;
-  defaultMessage?: string;
-}) {
-  const contact = await getPage("contact");
-  return (
-    <SiteFrame>
-      <section className={`${styles.contactSection} ${styles.toneBlack}`}>
-        <div className={styles.contactGrid}>
-          <div data-reveal="">
-            <Eyebrow>Contact</Eyebrow>
-            <h1>{contact.title}</h1>
-            <p>{contact.introduction}</p>
-            <div className={styles.contactDetails}>
-              <div><Eyebrow>{contact.emailLabel}</Eyebrow><a href={"mailto:" + contactDetails.email}>{contactDetails.email}</a></div>
-            </div>
-            <a href={contact.booking.href} className={`${styles.primaryButton} ${styles.contactBooking}`}>
-              {contact.booking.label}
-            </a>
-          </div>
-          <div data-reveal="">
-            <InquiryForm defaultInterest={defaultInterest} defaultMessage={defaultMessage} />
-          </div>
-        </div>
-      </section>
     </SiteFrame>
   );
 }

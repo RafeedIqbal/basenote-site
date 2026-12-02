@@ -28,7 +28,7 @@ const hooks: CollectionConfig["hooks"] = {
 
 export const Admins: CollectionConfig = {
   slug: "admins", admin: { useAsTitle: "email", group: "Settings" },
-  auth: { maxLoginAttempts: 8, lockTime: 600000, tokenExpiration: 7200, cookies: { sameSite: "Lax" } },
+  auth: { maxLoginAttempts: 8, lockTime: 600000, tokenExpiration: 7200, cookies: { sameSite: "Lax", secure: Boolean(process.env.VERCEL) } },
   access: { admin, read: admin, create: admin, update: admin, delete: ({ req }) => req.user ? { id: { not_equals: req.user.id } } : false },
   endpoints: [{ path: "/runtime", method: "get", handler: req => req.user ? Response.json({ node: process.version }, { headers: { "Cache-Control": "private, no-store" } }) : new Response(null, { status: 403 }) }],
   fields: []

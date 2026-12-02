@@ -24,7 +24,7 @@ export default buildConfig({
   admin: { user: "admins", components: { graphics: { Logo: "/components/cms/Brand#Logo", Icon: "/components/cms/Brand#Icon" } }, importMap: { baseDir: root }, meta: { titleSuffix: " · Basenote CMS" } },
   serverURL: process.env.VERCEL_ENV === "production" ? "https://www.basenotesolutions.com" : "",
   collections: [Pages, Articles, testMedia ? { ...Media, upload: { ...(typeof Media.upload === "object" ? Media.upload : {}), disableLocalStorage: false, staticDir: testMedia } } : Media, Admins],
-  db: postgresAdapter({ pool: { connectionString: connection?.toString(), max: 3 }, push: false, migrationDir: path.join(root, "cms/migrations") }),
+  db: postgresAdapter({ pool: { connectionString: connection?.toString(), max: 3, connectionTimeoutMillis: 15000 }, push: false, migrationDir: path.join(root, "cms/migrations") }),
   secret: process.env.PAYLOAD_SECRET || "",
   typescript: { outputFile: path.join(root, "cms/payload-types.ts") },
   email: process.env.RESEND_API_KEY && sender ? resendAdapter({ apiKey: process.env.RESEND_API_KEY, defaultFromAddress: sender.match(/<([^>]+)>/)?.[1] ?? sender, defaultFromName: "Basenote Solutions" }) : () => ({ name: "disabled", defaultFromName: "Basenote", defaultFromAddress: "cms@localhost.invalid", sendEmail: async () => { throw new Error("Configure Resend to send CMS account emails."); } }),

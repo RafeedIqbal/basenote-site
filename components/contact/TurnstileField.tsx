@@ -2,7 +2,6 @@
 
 import { useEffect, useImperativeHandle, useRef, useState, type Ref } from "react";
 
-import { contactDetails } from "@/data/site-content";
 import { loadTurnstile, type TurnstileApi } from "@/lib/turnstile-client";
 import { TURNSTILE_ACTION, TURNSTILE_RESPONSE_FIELD } from "@/lib/turnstile-constants";
 
@@ -13,8 +12,12 @@ export type TurnstileHandle = {
   reset: () => void;
 };
 
+// Passed in by the server page so this client module never imports the site content.
+export type EmailFallback = { prefix: string; email: string };
+
 type TurnstileFieldProps = {
   ref?: Ref<TurnstileHandle>;
+  emailFallback: EmailFallback;
   onVerifiedChange: (verified: boolean) => void;
   disabled?: boolean;
 };
@@ -28,7 +31,7 @@ const messages = {
 };
 type Status = keyof typeof messages;
 
-export default function TurnstileField({ ref, onVerifiedChange, disabled = false }: TurnstileFieldProps) {
+export default function TurnstileField({ ref, emailFallback, onVerifiedChange, disabled = false }: TurnstileFieldProps) {
   const siteKey = process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY?.trim();
   const containerRef = useRef<HTMLDivElement>(null);
   const widgetRef = useRef<HTMLDivElement>(null);
@@ -153,9 +156,9 @@ export default function TurnstileField({ ref, onVerifiedChange, disabled = false
         {siteKey ? messages[status] : "The security check is unavailable. Please try again later."}
       </p>
       <p className={styles.status}>
-        {contactDetails.emailFallbackPrefix}{" "}
-        <a className={styles.emailLink} href={`mailto:${contactDetails.email}`}>
-          {contactDetails.email}
+        {emailFallback.prefix}{" "}
+        <a className={styles.emailLink} href={`mailto:${emailFallback.email}`}>
+          {emailFallback.email}
         </a>
       </p>
       {siteKey && status !== "loading" && status !== "verified" ? (
