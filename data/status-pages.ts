@@ -8,7 +8,7 @@ export const statusPages = {
     links: [
       { label: "Back to the homepage", href: "/" },
       { label: "Private label perfume", href: "/private-label" },
-      { label: "Journal", href: "/blogs" },
+      { label: "Articles", href: "/blogs" },
       { label: "Contact us", href: "/contact" },
     ],
   },

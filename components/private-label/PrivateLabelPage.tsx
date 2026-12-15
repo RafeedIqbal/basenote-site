@@ -1,8 +1,8 @@
 import Link from "next/link";
 import mobilePoster from "@/data/private-label-mobile-poster.json";
 import OfferIdentity from "@/components/site/OfferIdentity";
-import { privateLabelArticle as original } from "@/data/site-content";
-import { getPage, findArticle, getArticles } from "@/lib/cms/public";
+import { RelatedArticles } from "@/components/site/ArticleSections";
+import { getPage, getArticles } from "@/lib/cms/public";
 import { SiteFrame, FaqList } from "@/components/site/shared";
 import PortfolioCarousel from "./PortfolioCarousel";
 import AudiencePanels from "./AudiencePanels";
@@ -17,7 +17,7 @@ import PrivateLabelHero from "./PrivateLabelHero";
 import styles from "./PrivateLabel.module.css";
 
 export default async function PrivateLabelPage() {
-  const [content, privateLabelArticle, articles] = await Promise.all([getPage("private-label"), findArticle(original.path), getArticles()]);
+  const [content, articles] = await Promise.all([getPage("private-label"), getArticles()]);
   const slides = content.portfolio.slides.map(slide => slide.caseStudy && !articles.some(a => a.path === slide.caseStudy?.href) ? { ...slide, caseStudy: undefined } : slide);
   return (
     <SiteFrame className={styles.page} footer={<PrivateLabelClosing />}>
@@ -37,9 +37,18 @@ export default async function PrivateLabelPage() {
       <CapabilityWheel />
       <ClientJourney />
       {content.featured.enabled ? <FeaturedProject /> : null}
-      <CommercialStats>
-        {privateLabelArticle && <Link href={privateLabelArticle.path} className={styles.readingLink}>{privateLabelArticle.title}</Link>}
-      </CommercialStats>
+      <CommercialStats />
+      <section className={styles.section} aria-labelledby="starter-kit">
+        <div className={`${styles.sectionHeading} ${styles.manufacturingHeading}`} data-reveal="">
+          <h2 id="starter-kit">{content.starter.title}</h2>
+          <div>
+            <p>{content.starter.description}</p>
+            <div className={styles.actions}>
+              <Link className={styles.primaryButton} href={content.starter.link.href}>{content.starter.link.label}</Link>
+            </div>
+          </div>
+        </div>
+      </section>
       <GuideTeaser />
       <section
         id="faq"
@@ -51,6 +60,7 @@ export default async function PrivateLabelPage() {
         </div>
         <FaqList items={content.faqs} exclusive />
       </section>
+      <RelatedArticles page="private-label" />
       <FloatingChat heroId="hero" />
     </SiteFrame>
   );

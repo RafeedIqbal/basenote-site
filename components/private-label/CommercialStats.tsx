@@ -1,14 +1,14 @@
 "use client";
 
-import { type ReactNode, useRef } from "react";
+import { useRef } from "react";
 import { gsap, useGSAP } from "@/lib/gsap";
 import { usePrivateContent } from "./PrivateContent";
 import common from "./PrivateLabel.module.css";
 import styles from "./CommercialStats.module.css";
 
 export default function CommercialStats({
-  variant, children,
-}: { variant?: "guide"; children?: ReactNode } = {}) {
+  variant,
+}: { variant?: "guide" } = {}) {
   const { privateLabel } = usePrivateContent();
   const content = privateLabel.commercial;
   const stats = content.stats.map((stat) => {
@@ -143,7 +143,6 @@ export default function CommercialStats({
           </div>
         ))}
       </dl>
-      {children}
     </section>
   );
 }

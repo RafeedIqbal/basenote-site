@@ -1,0 +1,301 @@
+.wrap {
+  --accent: #d7ba99;
+  --spacing: clamp(40px, 6vw, 88px);
+  width: min(calc(100% - 2 * clamp(20px, 5vw, 60px)), 1200px);
+  margin-inline: auto;
+  overflow-wrap: anywhere;
+}
+
+.wrap[data-product="blend-engine"],
+.wrap[data-product="perfume-manufacturing-erp"] {
+  --accent: var(--blue);
+}
+
+.wrap[data-product="alchemy-engine"] {
+  --accent: var(--amber);
+}
+
+.wrap[data-product="starter-kit"] {
+  --accent: #b9c6a2;
+}
+
+.softwareHero {
+  padding-block: var(--spacing);
+  min-height: clamp(440px, 46vw, 630px);
+}
+
+.softwareHero > div {
+  width: min(100%, 960px);
+}
+
+.hero {
+  display: grid;
+  grid-template-columns: 1.1fr 1fr;
+  align-items: center;
+  gap: clamp(28px, 6vw, 88px);
+  padding-block: var(--spacing);
+}
+
+.kicker,
+.examples span,
+.options h4 {
+  display: block;
+  color: var(--accent);
+  font: 12px/1.5 var(--font-mono), monospace;
+  letter-spacing: 0.13em;
+  text-transform: uppercase;
+}
+
+.hero h1,
+.band h2,
+.band h3,
+.features dt {
+  margin: 0;
+  font-family: var(--font-serif), serif;
+  font-weight: 400;
+  letter-spacing: -0.035em;
+  text-wrap: balance;
+}
+
+.hero h1 {
+  font-size: clamp(42px, 6vw, 84px);
+  line-height: 1.02;
+  margin-top: 0.24em;
+}
+
+.hero p {
+  max-width: 52ch;
+  margin: 24px 0 30px;
+  font-size: clamp(17px, 1.5vw, 21px);
+  line-height: 1.58;
+  color: #dedad4;
+}
+
+.hero img {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 1.24;
+  object-fit: cover;
+}
+
+.wrap[data-product="perfume-brand-websites"] .hero img {
+  aspect-ratio: 1.1;
+  object-position: center 20%;
+}
+
+.band {
+  border-top: 1px solid #ffffff38;
+  padding-block: var(--spacing);
+}
+
+.band h2 {
+  font-size: clamp(32px, 4.3vw, 56px);
+  line-height: 1.08;
+}
+
+.band h3,
+.features dt {
+  font-size: clamp(24px, 2.5vw, 34px);
+  line-height: 1.15;
+}
+
+.band p,
+.features dd {
+  max-width: 66ch;
+  margin: 0;
+  color: #d7d2cb;
+  font-weight: 300;
+  line-height: 1.7;
+}
+
+.band p + p,
+.band h2 + p,
+.features dd {
+  margin-top: 1em;
+}
+
+.split {
+  display: grid;
+  grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);
+  gap: clamp(26px, 7vw, 96px);
+}
+
+.demo {
+  max-width: 1000px;
+  margin: clamp(32px, 5vw, 64px) auto 0;
+}
+
+.link {
+  display: inline-block;
+  color: var(--accent);
+  text-decoration: underline;
+  text-underline-offset: 0.25em;
+  margin-top: 1.5em;
+}
+
+.steps,
+.audiences {
+  counter-reset: stage;
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.steps li,
+.audiences li {
+  counter-increment: stage;
+  display: grid;
+  align-items: start;
+  grid-template-columns: 2rem minmax(0, 1fr);
+  gap: 8px 16px;
+}
+
+.steps li::before,
+.audiences li::before {
+  content: counter(stage, decimal-leading-zero);
+  color: var(--accent);
+  font: 14px/2 var(--font-mono), monospace;
+}
+
+.steps li + li {
+  border-top: 1px solid var(--line);
+  padding-top: 24px;
+  margin-top: 24px;
+}
+
+.steps p {
+  grid-column: 2;
+}
+
+.audiences {
+  margin-top: 16px;
+}
+
+.audiences li {
+  grid-template-columns: 2rem minmax(0, 1fr) minmax(0, 1.45fr) minmax(0, 0.8fr);
+  gap: clamp(18px, 3vw, 46px);
+  padding-block: clamp(24px, 3vw, 44px);
+  border-bottom: 1px solid var(--line);
+}
+
+.audiences li:last-child {
+  border-bottom: none;
+  padding-bottom: 0;
+}
+
+.audiences p.examples,
+.audiences .link {
+  margin: 0;
+}
+
+.audiences p.examples {
+  font-size: 14px;
+}
+
+.examples span {
+  margin-bottom: 8px;
+}
+
+.features {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 310px), 1fr));
+  gap: clamp(30px, 4vw, 54px);
+  margin: clamp(32px, 4vw, 52px) 0 0;
+}
+
+.features dt {
+  color: var(--accent);
+}
+
+.wrap[data-product="alchemy-engine"] .features {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+/* Match each row across the three packages, including the audience and enquiry. */
+.options {
+  counter-reset: package;
+}
+
+.options section {
+  counter-increment: package;
+  grid-row: span 5;
+  grid-template-rows: auto auto 1fr auto auto;
+  grid-template-rows: subgrid;
+}
+
+.options h3::before {
+  content: counter(package, decimal-leading-zero) " /";
+  display: block;
+  color: var(--accent);
+  font: 12px/1.5 var(--font-mono), monospace;
+  margin-bottom: 12px;
+}
+
+.options h3 + p {
+  margin-top: 14px;
+}
+
+.options h4 {
+  margin: 1.75em 0 0.7em;
+}
+
+.options ul {
+  font-weight: 300;
+  line-height: 1.65;
+}
+
+.options a {
+  align-self: stretch;
+  width: 100%;
+  line-height: 1.5;
+  padding-inline: 14px;
+}
+
+@media (max-width: 940px) {
+  .audiences li {
+    grid-template-columns: 2rem 1fr 1.5fr;
+  }
+
+  .audiences .examples,
+  .audiences .link {
+    grid-column: 3;
+  }
+
+  .options {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 16px;
+  }
+
+  .options section {
+    display: block;
+    grid-row: auto;
+  }
+
+  .options section + section {
+    margin-top: 0;
+  }
+}
+
+@media (max-width: 760px) {
+  .hero,
+  .split,
+  .wrap[data-product="alchemy-engine"] .features {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .hero img {
+    aspect-ratio: 1.7;
+  }
+
+  .audiences li {
+    grid-template-columns: 1.5rem minmax(0, 1fr);
+    gap: 14px;
+  }
+
+  .audiences p,
+  .audiences .examples,
+  .audiences .link {
+    grid-column: 2;
+  }
+}

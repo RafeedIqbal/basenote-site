@@ -16,10 +16,10 @@ export async function SiteFrame({
   className?: string;
   footer?: ReactNode;
 }) {
-  const { navigation } = await getPage("shared");
+  const { mainNavigation } = await getPage("shared");
   return (
     <PageShell className={`${styles.page} ${className}`}>
-      <SiteHeader items={navigation} />
+      <SiteHeader items={mainNavigation} />
       <main id="main-content" tabIndex={-1}>{children}</main>
       {footer}
     </PageShell>

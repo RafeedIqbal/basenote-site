@@ -13,6 +13,8 @@
     "cms": "payload",
     "cms:seed": "node --env-file-if-exists=.env --env-file-if-exists=.env.local --import tsx scripts/seed-cms.ts",
     "test:cms": "node --env-file-if-exists=.env --env-file-if-exists=.env.local scripts/test-cms.mjs",
+    "test:geo-cms": "node --import tsx --test scripts/geo-content.test.ts",
+    "cms:release-geo": "node --import tsx scripts/release-geo.ts",
     "cms:release-search": "node --import tsx scripts/release-search-content.mjs"
   },
   "dependencies": {

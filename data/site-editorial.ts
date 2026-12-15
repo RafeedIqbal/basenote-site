@@ -61,7 +61,7 @@ export const starterArticle: JournalArticle = {
     {
       id: "choose-a-first-run", heading: "Choose the next commitment",
       paragraphs: [
-        "Basenote’s Starter Kit comes in three packages. Fragrance Workshop develops the scent with our perfumer over two rounds of sampling. Digital Launch adds a branded website with a waitlist and digital mockups. Digital + Sample Batch adds a UK-made batch of 10–20 finished units. It suits founders who already know whom they would put those bottles in front of. We quote each package on enquiry.",
+        "Basenote’s Starter Kit comes in three packages. Fragrance Development includes a workshop with our perfumer, up to two rounds of sampling with up to five samples per round, and one 50ml bottle of the approved fragrance. Digital Launch adds a branded website with a waitlist and digital mockups. Digital + Sample Batch adds a UK-made batch of 10–20 finished units. It suits founders who already know whom they would put those bottles in front of. We quote each package on enquiry.",
         "Read the responses together before deciding. Strong sign-ups followed by lukewarm wear feedback point back to the scent. Enthusiastic wearers who would hesitate at the proposed price give you a packaging or pricing question. When people like wearing it and want to buy at a price you can deliver, take that evidence into a private label manufacturing brief."
       ],
       links: [{ href: "/private-label", label: "Explore private label perfume manufacturing" }, { href: "/perfume-brand-websites", label: "Compare a waitlist site with a full perfume storefront" }]
@@ -172,7 +172,7 @@ export const alchemyArticle: JournalArticle = {
   path: "/blogs/perfume-manufacturing-erp-from-brief-to-batch",
   topic: "Factory ERP",
   title: "How Perfume Manufacturing ERP Tracks a Formula from Brief to Batch",
-  description: "Follow a fragrance brief through formula revisions, stock reservations and factory work orders, with Factory ERP for records and Alchemy for bench trials.",
+  description: "Follow a fragrance brief through formula revisions, stock reservations and factory work orders, from the perfumer’s approved formula to a traceable batch in Factory ERP.",
   published: "2026-11-18",
   image: { src: "/media/basenote-handoff/product-1.png", alt: "Stainless-steel vessels and pipework in a fragrance production facility", width: 1536, height: 1024 },
   introduction: "A client approves the second version of a perfume. Purchasing has already priced materials for the first, and the factory is waiting for a filling date. The practical question for the operations team is which formula, stock and instructions now belong to this order. Here is how that handover can work in Basenote’s Factory ERP.",
@@ -201,10 +201,10 @@ export const alchemyArticle: JournalArticle = {
     {
       id: "formulation-pilot", heading: "Hand an approved formula to the factory",
       paragraphs: [
-        "Alchemy Engine is Basenote’s commercial AI-assisted formulation software. The perfumer can bring a brief, compare candidate directions and record how a physical trial performs. Keep the trial identifier beside the formula revision so a dry-down observation leads back to one sample.",
+        "Basenote is developing Alchemy AI to support professional fragrance formulation. Perfumers can register their interest as development progresses. Physical trials and final approval remain with the fragrance professional. Keep the trial identifier beside the formula revision so a dry-down observation leads back to one sample.",
         "For the ERP handover, record which revision has been approved, the intended batch size and the lots available to produce it. A demo is most useful when the lab and factory bring the same example order and follow it together."
       ],
-      links: [{ href: "/alchemy-engine", label: "Explore Alchemy Engine formulation software" }]
+      links: [{ href: "/alchemy-engine", label: "Explore Alchemy AI and register your interest" }]
     }
   ],
   product: { href: "/perfume-manufacturing-erp", label: "Explore perfume manufacturing ERP" },

@@ -27,3 +27,15 @@ To change the schema, generate and review a migration with the Payload CLI, rege
 Production runs on the primary Vercel deployment. The secondary Sites Worker renders marketing routes with published content from that deployment and directs CMS requests there. Public pages use the built-in content on local installations without a configured database.
 
 For a release, apply additive migrations and run the seed before promoting the code. To recover from a code regression, restore the preceding Vercel deployment. Use Payload revision history to revert an editorial change. Database migration rollback is a separate operation that requires a verified backup.
+
+## Updating existing GEO and navigation copy
+
+Use `npm run cms:release-geo` with the intended database's `DATABASE_URL` and `PAYLOAD_SECRET` exported in the shell. The default run reads the latest revisions and prints a JSON preview. Each change shows the field and its old and new values. A null value means the field was absent or will be removed. Keep this output private because it can contain unpublished editorial work.
+
+- The command compares the current templates with the affected fields from revision `38fd32c` in `scripts/geo-content-baseline.json`. It updates matching old values, adds new template fields and retires obsolete defaults. Shared records that predate the Terms link inherit its existing label and destination. The new menu and team profiles have separate keys so old array positions cannot change their order.
+- Review every `review` and `skip` entry before release. Editor changes stay in place, including paired link labels and destinations and FAQ questions and answers. If saving would discard a custom field, the command skips that page. Reconcile edits to retired fields in the replacement sections. Check any pending draft against the new template before publishing it.
+- The only article targets are the existing Starter Kit and factory ERP guides. The command checks the section anchor and exact paragraph text before changing a paragraph. The ERP summary and Alchemy link label have their own checks. Missing, withdrawn, draft and future records stay untouched. The command never creates an article or changes its URL or publication date.
+
+Run `npm run test:geo-cms` for the matching and preservation checks. Rehearse the preview and `npm run cms:release-geo -- --apply` on an isolated database. Applying reads the records again and writes eligible changes in a single transaction. A second preview should show no changes and list any remaining conflicts.
+
+For an authorized live release, coordinate the reviewed update with the application promotion. The standalone command bypasses Next.js cache invalidation. Promote the matching code with fresh content cache keys after the update, or invalidate the `basenote-content` cache if the application is already serving that version. Check the signed-out pages, guide dates and sitemap. Use Payload's revision history if an editorial change needs to be restored.

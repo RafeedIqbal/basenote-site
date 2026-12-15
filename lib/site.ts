@@ -1,8 +1,8 @@
 import { pageRoutes } from "@/data/site-routes";
 import type { Metadata } from "next";
 
-import { articleShareImages, socialLinks, type JournalArticle } from "@/data/site-content";
-import { SITE_DESCRIPTION, SITE_LOGO, SITE_NAME, SITE_ORIGIN, SITE_SHORT_NAME, SITE_SOCIAL_IMAGE } from "@/lib/site-brand";
+import { articleShareImages, type JournalArticle } from "@/data/site-content";
+import { SITE_LOGO, SITE_NAME, SITE_ORIGIN, SITE_SOCIAL_IMAGE } from "@/lib/site-brand";
 
 export * from "@/lib/site-brand";
 
@@ -14,10 +14,14 @@ type PageMetadataInput = {
   title: string;
 };
 
+export function formatPageTitle(title: string) {
+  return title.includes(SITE_NAME) ? title : `${title} | ${SITE_NAME}`;
+}
+
 export function createPageMetadata(page: PageMetadataInput | JournalArticle): Metadata {
   const { description, path, title } = page;
   const article = "published" in page ? page : undefined;
-  const pageTitle = `${title} | ${SITE_NAME}`;
+  const pageTitle = formatPageTitle(title);
   const image = article ? {
     url: articleShareImages.get(article.image.src) ?? article.image.src,
     width: article.image.width,
@@ -56,7 +60,7 @@ export function createPageMetadata(page: PageMetadataInput | JournalArticle): Me
 
 export function articleBreadcrumbs(article: JournalArticle) {
   const listing = article.path.startsWith("/blogs/")
-    ? { label: "Journal", href: "/blogs" }
+    ? { label: "Articles", href: "/blogs" }
     : { label: "Case studies", href: "/case-studies" };
   return [{ label: "Home", href: "/" }, listing, { label: article.topic, href: article.path }];
 }
@@ -78,52 +82,17 @@ export function createArticleStructuredData(article: JournalArticle) {
     "@graph": [
       {
         "@type": article.path.startsWith("/blogs/") ? "BlogPosting" : "Article",
-        "@id": url + "#article", url, mainEntityOfPage: url, inLanguage: "en-GB",
+        "@id": url + "#article", url, inLanguage: "en-GB",
+        mainEntityOfPage: { "@type": "WebPage", "@id": url + "#webpage", url, breadcrumb: { "@id": url + "#breadcrumb" } },
         headline: article.title, description: article.description, articleSection: article.topic,
         datePublished: article.published, dateModified: article.modified, author: organisation, publisher: { "@id": organisation["@id"] },
         image: { "@type": "ImageObject", url: SITE_ORIGIN + article.image.src, width: article.image.width, height: article.image.height }
       },
       {
-        "@type": "BreadcrumbList",
+        "@type": "BreadcrumbList", "@id": url + "#breadcrumb",
         itemListElement: articleBreadcrumbs(article).map((crumb, i) => ({
           "@type": "ListItem", position: i + 1, name: crumb.label, item: SITE_ORIGIN + crumb.href
         }))
-      }
-    ]
-  };
-}
-
-export function createSiteStructuredData(description: string = SITE_DESCRIPTION, profiles: readonly { href: string }[] = socialLinks) {
-  return {
-    "@context": "https://schema.org",
-    "@graph": [
-      {
-        "@type": "Organization",
-        "@id": `${SITE_ORIGIN}/#organization`,
-        name: SITE_NAME,
-        alternateName: SITE_SHORT_NAME,
-        legalName: "BASENOTE SOLUTIONS LTD",
-        identifier: { "@type": "PropertyValue", propertyID: "Companies House", value: "16514935" },
-        url: SITE_ORIGIN,
-        description,
-        logo: {
-          "@type": "ImageObject",
-          url: `${SITE_ORIGIN}${SITE_LOGO}`,
-          width: 512,
-          height: 512,
-          caption: SITE_NAME
-        },
-        sameAs: [...profiles.map((link) => link.href), "https://find-and-update.company-information.service.gov.uk/company/16514935"]
-      },
-      {
-        "@type": "WebSite",
-        "@id": `${SITE_ORIGIN}/#website`,
-        name: SITE_NAME,
-        alternateName: SITE_SHORT_NAME,
-        url: SITE_ORIGIN,
-        description,
-        inLanguage: "en-GB",
-        publisher: { "@id": `${SITE_ORIGIN}/#organization` }
       }
     ]
   };

@@ -29,3 +29,15 @@
 .panel .note { margin: 0.75rem 0 0; font-size: 0.8rem; }
 .settings { padding: 0; border: 0; background: none; color: inherit; font: inherit; text-decoration: underline; cursor: pointer; text-underline-offset: 0.2em; }
 .panel :focus-visible, .settings:focus-visible { outline: 2px solid #f3c95d; outline-offset: 4px; }
+
+@media (max-width: 700px), (max-height: 800px) {
+  .panel { padding: 0.875rem; line-height: 1.4; }
+  .panel p, .options { margin-bottom: 0.625rem; }
+  .options { gap: 0.5rem 0.75rem; }
+  .actions { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0.5rem; }
+  .actions button { padding-inline: 0.25rem; overflow-wrap: anywhere; }
+}
+
+@media (max-width: 359px) {
+  .panel { inset: auto 0.5rem 0.5rem; width: auto; padding: 0.75rem; }
+}

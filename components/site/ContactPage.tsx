@@ -2,6 +2,7 @@ import { contactDetails } from "@/data/site-content";
 import { getPage } from "@/lib/cms/public";
 
 import InquiryForm from "./InquiryForm";
+import PageIdentity from "./PageIdentity";
 import { SiteFrame, Eyebrow } from "./shared";
 
 import styles from "./SitePages.module.css";
@@ -19,6 +20,7 @@ export async function ContactLandingPage({
   const emailFallback = { prefix: contactDetails.emailFallbackPrefix, email: contactDetails.email };
   return (
     <SiteFrame>
+      <PageIdentity page="contact" />
       <section className={`${styles.contactSection} ${styles.toneBlack}`}>
         <div className={styles.contactGrid}>
           <div data-reveal="">

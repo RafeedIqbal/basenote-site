@@ -1,7 +1,8 @@
-export { perfumeWebsites, wholesaleOils, factoryErp, type CommercialOffer } from "./commercial-offers";
+export { starterKit, blendEngine, alchemyEngine, perfumeWebsites, factoryErp } from "./product-pages";
+export { wholesaleOils, type CommercialOffer } from "./commercial-offers";
 export { statusPages, type StatusPageCopy } from "./status-pages";
 import guideOptions from "./private-label-options.json";
-import { alpacCasePath, blendArticle, starterArticle } from "./site-editorial";
+import { alpacCasePath } from "./site-editorial";
 
 export {
   alchemyArticle, alpacArticle, blendArticle, blogArticles, journalArticles,
@@ -26,19 +27,11 @@ export type FaqItem = {
   question: string;
 };
 
-export type ServiceCard = {
-  accent: "amber" | "blue" | "red" | "sage";
-  description: string;
-  eyebrow: string;
-  href: string;
-  title: string;
-};
-
-export const navigation: NavItem[] = [
-  { label: "Starter Kit", href: "/starter-kit" },
+export const mainNavigation: NavItem[] = [
   { label: "Private Label", href: "/private-label" },
   { label: "Blend Engine", href: "/blend-engine" },
-  { label: "Alchemy Engine", href: "/alchemy-engine" },
+  { label: "Alchemy AI", href: "/alchemy-engine" },
+  { label: "Articles", href: "/blogs" },
   { label: "About", href: "/about" },
 ];
 
@@ -51,17 +44,31 @@ export const contactDetails = {
   booking: { label: "Book a call", href: consultationHref },
 };
 
-export const homePositioning = {
-  title: "Launch a fragrance brand",
-  intro: "Start with a scent idea, a retail counter or a factory floor.",
-  description: "Choose a manufacturer for finished perfume, a partner for your online store or a supplier for fragrance oils. Our software supports the retail counter, the perfumer’s bench and the factory floor.",
-  servicesTitle: "Fragrance products and services",
-  servicesIntro: "Choose a starting point for your brand, shop or production team.",
-};
-
 export const journalIntro = {
-  title: "Fragrance Business Journal",
-  description: "Practical guides for founders, retailers and fragrance factories, with a look inside the brands we build.",
+  title: "Articles",
+  description: "Explore the business, science and technology behind fragrance. Practical guides, industry insights and expertise for founders, retailers, perfumers and manufacturers.",
+  filters: [
+    "All articles",
+    "Private Label",
+    "Blend Engine",
+    "Alchemy AI"
+  ],
+  relatedTitle: "Related articles",
+  teasers: {
+    quotes: "Understand what goes into a manufacturing quote, from fragrance and packaging to minimum orders, costs and timelines.",
+    demand: "Develop your fragrance, test your concept and learn what your audience is looking for before committing to production.",
+    blending: "From the customer journey to staffing, fragrance selection and preparation, explore what goes into creating an in-store perfume blending experience.",
+    formulation: "Explore the science behind fragrance formulation, from ingredient interactions to the role of artificial intelligence in perfumery.",
+    read: "Read the article"
+  },
+  all: {
+    label: "View all articles",
+    href: "/blogs"
+  },
+  metadata: {
+    title: "Fragrance Industry Articles & Guides | Basenote Solutions",
+    description: "Explore fragrance development, perfume manufacturing, personalised blending and fragrance technology through practical guides and industry insights from Basenote Solutions."
+  }
 };
 
 export const barriers = [
@@ -90,7 +97,7 @@ export const capabilities = [
   },
   {
     title: "AI fragrance tools",
-    description: "Blend Engine & Alchemy Engine.",
+    description: "Blend Engine & Alchemy AI.",
   },
 ] as const;
 
@@ -101,43 +108,6 @@ export const audienceLabels = [
   "Corporate Clients",
   "Weddings & Events",
 ] as const;
-
-export const services: ServiceCard[] = [
-  {
-    accent: "sage",
-    eyebrow: "01",
-    title: "Fragrance Brand Starter Kit",
-    description: "Choose from three packages: a fragrance workshop with our perfumer, a digital launch with a brand website and waitlist, or a small UK-made sample batch for early supporters.",
-    href: "/starter-kit",
-  },
-  {
-    accent: "red",
-    eyebrow: "02",
-    title: "Private label perfume manufacturing",
-    description:
-      "Your product, your brand — bottles, caps, packaging and bespoke fragrance, manufactured to spec in the UAE.",
-    href: "/private-label",
-  },
-  {
-    accent: "blue",
-    eyebrow: "03",
-    title: "Blend Engine",
-    description:
-      "Run an in-store perfume blending bar with guided consultations, custom blends and a production ticket for each bottle. The software is licensed per location.",
-    href: "/blend-engine",
-  },
-  {
-    accent: "amber",
-    eyebrow: "04",
-    title: "Alchemy Engine formulation software",
-    description:
-      "Develop fragrance directions from a brief, compare formula revisions and take selected samples to the bench with AI-assisted formulation software.",
-    href: "/alchemy-engine",
-  },
-  { accent: "sage", eyebrow: "05", title: "Perfume brand websites", description: "Commission a Shopify or bespoke perfume store. Explore the fragrance collection, release waitlist and bottle verification we built for ALPAC London.", href: "/perfume-brand-websites" },
-  { accent: "amber", eyebrow: "06", title: "Wholesale fragrance oils", description: "Source an oil or commission a bespoke scent. The minimum is 10 kg per oil, with a project timeline of 2–10 weeks.", href: "/wholesale-fragrance-oils" },
-  { accent: "blue", eyebrow: "07", title: "Custom factory ERP", description: "Connect formula revisions, material lots and production orders in an ERP scoped to your perfume factory.", href: "/perfume-manufacturing-erp" },
-];
 
 export const audienceSegments = [
   {
@@ -206,99 +176,122 @@ export const blendBars = [
   { name: "Musk", percentage: 66 },
 ] as const;
 
-export const starterKit = {
-  title: "Fragrance Brand Starter Kit",
-  description: "Develop a signature scent with our perfumer, then choose how far to take it: a fragrance workshop, a digital launch with your own website and waitlist, or a UK-made sample batch of 10–20 units. We quote each package individually.",
-  metadata: "Choose from three Starter Kit packages: a perfumer-led fragrance workshop, a branded website with a waitlist and mockups, or a UK-made batch of 10–20 units.",
-  // Published text is stored by position, so this list has its own key: text saved for the earlier two-tier list cannot land on these cards.
-  packages: [
+export const aboutPage = {
+  hero: {
+    eyebrow: "About Basenote Solutions",
+    title: "Fragrance is only the beginning.",
+    intro: "We bring together fragrance, science, technology and business to create new possibilities for the fragrance industry."
+  },
+  story: {
+    title: "Why Basenote exists",
+    introduction: "Creating a fragrance is one thing. Building a business around it, manufacturing it at scale or finding new ways for people to experience it requires an entirely different set of skills.",
+    paragraphs: [
+      "Basenote Solutions is a British fragrance and technology company founded by Taseen Choudhury to bring those worlds together. We work with founders, brands, retailers, perfumers and manufacturers internationally.",
+      "We develop fragrances, build online stores and deliver blending and factory software. We’re also developing Alchemy AI to support professional fragrance formulation."
+    ]
+  },
+  perspectives: {
+    title: "One industry. Different perspectives.",
+    areas: [
+      {
+        title: "01 / Fragrance & manufacturing",
+        description: "From the first scent brief to the finished bottle, we bring fragrance development, product design, packaging and manufacturing together.",
+        links: [
+          {
+            label: "Explore Private Label",
+            href: "/private-label"
+          }
+        ]
+      },
+      {
+        title: "02 / Science & technology",
+        description: "We are developing new ways to apply artificial intelligence and fragrance chemistry, from personalised perfume blending with Blend Engine to professional formulation with Alchemy AI.",
+        links: [
+          {
+            label: "Explore Blend Engine",
+            href: "/blend-engine"
+          },
+          {
+            label: "Explore Alchemy AI",
+            href: "/alchemy-engine"
+          }
+        ]
+      },
+      {
+        title: "03 / Brand & business",
+        description: "We look beyond the product itself, bringing commercial strategy, branding and digital development into the way fragrance businesses launch, operate and grow.",
+        links: [
+          {
+            label: "Explore our work",
+            href: "/case-studies"
+          }
+        ]
+      }
+    ]
+  },
+  teamTitle: "Meet the team",
+  teamIntro: "Different backgrounds. A shared ambition for the future of fragrance.",
+  teamProfiles: [
     {
-      title: "Fragrance Workshop",
-      description: "For founders ready to turn a fragrance idea into a signature scent.",
-      includes: ["Fragrance development workshop", "Two rounds of sampling, up to five samples per round", "A 50ml bottle of your final fragrance", "Guidance on progressing to manufacturing"],
+      id: "taseen-choudhury",
+      initial: "T",
+      name: "Taseen Choudhury",
+      role: "Founder & CEO",
+      description: "An entrepreneur working across perfumery and technology, Taseen founded Basenote Solutions to bring fragrance manufacturing and technology together. He shapes the company's direction, connecting fragrance development with new commercial and technological opportunities for the industry."
     },
     {
-      title: "Digital Launch",
-      description: "For founders ready to introduce their fragrance brand and build an audience.",
-      includes: ["Everything in Fragrance Workshop", "A branded website with waitlist functionality", "Digital product and packaging mockups"],
+      id: "rafeed-iqbal",
+      initial: "R",
+      name: "Rafeed Iqbal",
+      role: "Technology Director",
+      description: "Rafeed leads Basenote's technology development, translating the needs of fragrance businesses into practical software solutions. His work brings together product development, engineering and delivery across Blend Engine, Alchemy AI and bespoke technology projects."
     },
     {
-      title: "Digital + Sample Batch",
-      description: "For founders ready to put their fragrance into the hands of early supporters.",
-      includes: ["Everything in Digital Launch", "A UK-made batch of 10–20 finished perfume units", "Products for audience testing, gifting and market validation"],
+      id: "kaynat-choudhury",
+      initial: "K",
+      name: "Kaynat Choudhury",
+      role: "Marketing Director",
+      description: "With a background in marketing leadership across fintech, consumer brands and technology, Kaynat brings a commercial perspective to fragrance. Her work spans brand strategy, positioning, customer experience and growth, connecting the development of products and technology with the businesses and markets they are built for."
     },
+    {
+      id: "amrit-attra",
+      initial: "A",
+      name: "Amrit Attra",
+      role: "Scientific Director & Perfumer",
+      description: "A perfumer and University of Cambridge chemist, Amrit brings creative and scientific expertise to Basenote's fragrance development and technology. His work across Blend Engine and Alchemy AI connects fragrance chemistry with artificial intelligence, helping shape the science behind personalised fragrance blending and professional formulation."
+    }
   ],
-  packageEnquiryLabel: "Get in touch",
-  pricing: "Each package is quoted individually. Tell us who you want to reach, the scent you have in mind and which package suits your launch.",
-  shop: { title: "Ready to sell through your own store?", description: "Digital Launch gives your audience a place to join the waitlist. When you have stock to sell, commission a Shopify or bespoke e-commerce store as an upgrade or a standalone build.", href: "/perfume-brand-websites", label: "Explore perfume e-commerce websites" },
-  nextTitle: "Ready for a production run?",
-  nextDescription: "When your wear tests and waitlist give you the confidence to order stock, we can develop the finished bottle, packaging and fragrance through Private Label.",
+  partners: {
+    title: "From the lab to the world",
+    intro: "Working with our manufacturing partner in the UAE and our software development partner, Arizmi Labs, we bring together the expertise to develop fragrances, manufacture products and build technology for the fragrance industry. Our Fragrance Brand Starter Kit sample batches are made in the UK.",
+    legalName: "BASENOTE SOLUTIONS LTD is registered in England and Wales under company number 16514935.",
+    work: {
+      label: "View our case studies",
+      href: "/case-studies"
+    }
+  },
+  registry: {
+    label: "View our Companies House record",
+    href: "https://find-and-update.company-information.service.gov.uk/company/16514935"
+  },
+  closing: {
+    title: "What would you like to create?",
+    description: "A fragrance. A brand. A new way of doing business. Tell us what you have in mind.",
+    enquiry: {
+      label: "Get in touch",
+      href: "/contact"
+    }
+  },
+  metadata: {
+    title: "About Basenote Solutions | Fragrance & Technology",
+    description: "Meet the team behind Basenote Solutions, a British fragrance and technology company connecting manufacturing, chemistry, AI and commercial expertise."
+  }
 };
-
-export const blendEngine = {
-  title: "AI perfume blending software for retailers",
-  description: "Run an in-store perfume bar with Blend Engine. Its AI-assisted consultation helps staff turn scent preferences into options customers can smell, refine and send to production. The software is licensed per retail location.",
-  metadata: "Run an in-store perfume bar with Blend Engine. Guide customers through scent preferences, compare custom blends and send each bottle to production.",
-  features: [
-    { title: "Guide the consultation", description: "Record a customer’s scent preferences and compare three suggested directions on blotters." },
-    { title: "Prepare the chosen bottle", description: "Review blend, size and stock together. Each bottle gets its own production ticket." },
-    { title: "License a location", description: "License the software per location and order oils and accords as needed. Ask us about terms for your shop." },
-  ],
-};
-
-export const alchemyEngine = {
-  title: "AI fragrance formulation software",
-  description: "Alchemy Engine helps perfumers and fragrance houses turn a scent brief into candidate formulas, compare revisions and record bench feedback. Enquire about a commercial implementation for your formulation team.",
-  metadata: "AI fragrance formulation software for perfumers and fragrance houses. Follow a brief, compare candidate formulas and evaluate revisions at the bench.",
-  enquiry: { href: "/contact?interest=Alchemy%20Engine", label: "Discuss Alchemy Engine" },
-  erp: { href: "/perfume-manufacturing-erp", label: "Explore perfume factory ERP" },
-  stages: [
-    { title: "Brief", description: "Amber woods for evening wear" },
-    { title: "Revision", description: "Compare two scent directions" },
-    { title: "Bench trial", description: "Record the dry-down" },
-  ],
-  features: [
-    { title: "Write the scent brief", description: "Define the wearer, intended use, references and materials your team wants to consider. In our example, the perfumer asks for a drier amber finish." },
-    { title: "Compare candidate directions", description: "Review the proposed formulas against the brief. A perfumer selects a revision to trial and records why that direction deserves time at the bench." },
-    { title: "Evaluate the physical sample", description: "Smell the trial, record the opening and dry-down, and use those observations to guide the next revision. An approved version can then enter the factory workflow." },
-  ],
-};
-
-export const teamMembers = [
-  {
-    initial: "T",
-    name: "Taseen Ahmed Choudhury",
-    role: "Founder & CEO",
-    description:
-      "Entrepreneur across perfumery and tech. Founder of TAC Perfumes, Basenote Solutions and Arizmi Labs.",
-  },
-  {
-    initial: "A",
-    name: "Amrit",
-    role: "In-House Chemist",
-    description:
-      "UK-based fragrance chemist. Leads formulation data logging for the Alchemy Engine.",
-  },
-  {
-    initial: "M",
-    name: "Mish",
-    role: "Branding Lead",
-    description:
-      "Manages brand creation and visual identity for Basenote clients.",
-  },
-  {
-    initial: "R",
-    name: "Rafeed",
-    role: "Project Manager",
-    description:
-      "Day-to-day operations and the bridge between clients and the development team.",
-  },
-] as const;
 
 export const homeFaqs: FaqItem[] = [
   {
     question: "Can I test a perfume brand before ordering a full production run?",
-    answer: "Yes. The Starter Kit comes in three packages. Fragrance Workshop develops your scent with our perfumer over two rounds of sampling. Digital Launch adds a branded website with a waitlist and digital mockups. Digital + Sample Batch adds a UK-made batch of 10–20 finished units. Each package is priced on enquiry.",
+    answer: "Yes. The Starter Kit comes in three packages. Fragrance Development includes a workshop with our perfumer, up to two rounds of sampling with up to five samples per round, and one 50ml bottle of your approved fragrance. Digital Launch adds a branded website with a waitlist and digital mockups. Digital + Sample Batch adds a UK-made batch of 10–20 finished units. Each package is priced on enquiry.",
   },
   {
     question: "What is the minimum order quantity for private label?",
@@ -321,9 +314,9 @@ export const homeFaqs: FaqItem[] = [
       "A typical project takes around 8–12 weeks. Bespoke fragrance development, packaging, approvals and delivery can extend that window.",
   },
   {
-    question: "What’s the difference between Blend Engine and Alchemy Engine?",
+    question: "What’s the difference between Blend Engine and Alchemy AI?",
     answer:
-      "Blend Engine helps retailers guide customers through an in-store perfume blending session. Factory ERP manages stock, sourcing and production. Alchemy Engine supports commercial AI-assisted formulation, revision comparison and bench review for perfumers and fragrance houses.",
+      "Blend Engine helps retailers guide customers through an in-store perfume blending session. Factory ERP manages stock, sourcing and production. Alchemy AI is in development for professional fragrance formulation. Perfumers, chemists and manufacturers can register their interest.",
   },
   {
     question: "Do you offer branding as a standalone service?",
@@ -352,7 +345,7 @@ export const footerGroups = [
     title: "Technology",
     links: [
       { label: "Blend Engine", href: "/blend-engine" },
-      { label: "Alchemy Engine", href: "/alchemy-engine" },
+      { label: "Alchemy AI", href: "/alchemy-engine" },
       {
         label: "Perfume brand websites",
         href: "/perfume-brand-websites",
@@ -365,7 +358,7 @@ export const footerGroups = [
     links: [
       { label: "About", href: "/about" },
       { label: "Contact", href: "/contact" },
-      { label: "Blogs", href: "/blogs" },
+      { label: "Articles", href: "/blogs" },
       { label: "Case Studies", href: "/case-studies" },
       { label: "Privacy Policy", href: "/privacy-policy" },
       { label: "Terms", href: "/terms" },
@@ -838,37 +831,146 @@ export const privateLabel: PrivateLabelContent = {
 };
 export const caseStudies: PortfolioProject[] = privateLabel.portfolio.slides;
 
+export const starterTeaser = {
+  title: "Looking for a faster way into fragrance?",
+  description: "Develop your own perfume, bring your brand to life and test market demand with our Fragrance Brand Starter Kit, without the commitment of full-scale manufacturing.",
+  link: {
+    label: "Explore the Starter Kit",
+    href: "/starter-kit"
+  }
+};
+
 export const homePage = {
-  enquiry: { label: "Start a project", href: "/contact" },
+  enquiry: {
+    label: "Get in touch",
+    href: "/contact"
+  },
   hero: {
-    introduction: "We develop private label perfumes with our UAE manufacturing partner and build Shopify and bespoke stores for fragrance brands worldwide. We also supply fragrance oils and develop software for retailers, perfumers and factories.",
+    title: "Where fragrance meets business",
+    introduction: "From creating your own fragrance brand to developing the technology behind the next generation of perfumery, Basenote brings fragrance, science, manufacturing and business together.",
     image: {
       src: "/media/basenote-handoff/editorial-3.png",
-      alt: "A glass perfume bottle on dark stone beside white blossoms and sample vials",
+      alt: "A glass perfume bottle on dark stone beside white blossoms and sample vials"
     },
-    services: { label: "Explore our services", href: "#services" },
+    services: {
+      label: "Explore what we do",
+      href: "#services"
+    }
   },
   services: {
+    title: "A different kind of fragrance partner",
+    intro: "Basenote Solutions is a British fragrance and technology company working with founders, brands, retailers, perfumers and manufacturers worldwide.",
+    description: "We bring together the expertise to create fragrance, the infrastructure to manufacture it and the technology to change how it is developed and experienced.",
     image: {
       src: "/media/basenote-handoff/editorial-2.png",
-      alt: "Hands sorting raw fragrance ingredients beside sample vials and a lab notebook",
+      alt: "Hands sorting raw fragrance ingredients beside sample vials and a lab notebook"
     },
-    additionalLabel: "Individual services",
-    additional: standaloneServices,
+    offersTitle: "Three ways to work with us",
+    offers: [
+      {
+        eyebrow: "01 / Private Label",
+        title: "Launch your own fragrance.",
+        description: "From bespoke fragrance development and packaging to manufacturing and delivery, we bring your fragrance to life under your own brand.",
+        link: {
+          label: "Explore Private Label",
+          href: "/private-label"
+        }
+      },
+      {
+        eyebrow: "02 / Blend Engine",
+        title: "Launch your own perfume bar.",
+        description: "Create personalised fragrance experiences for your customers with our AI-powered perfume blending software, connecting the first consultation to the finished bottle.",
+        link: {
+          label: "Explore Blend Engine",
+          href: "/blend-engine"
+        }
+      },
+      {
+        eyebrow: "03 / Alchemy AI",
+        title: "Reimagine how fragrance is formulated.",
+        description: "Currently in development, Alchemy AI brings artificial intelligence and fragrance chemistry together to support perfumers, chemists and fragrance manufacturers in developing, refining and evaluating fragrance formulations.",
+        link: {
+          label: "Explore Alchemy AI",
+          href: "/alchemy-engine"
+        }
+      }
+    ]
   },
+  expertise: {
+    title: "Expertise beyond the bottle",
+    description: "Not every project needs the full journey. We can work with you at the stage where you need us most.",
+    areas: [
+      {
+        title: "Fragrance oils",
+        description: "Source fragrance oils or develop a bespoke scent for your own products and manufacturing requirements.",
+        href: "/wholesale-fragrance-oils"
+      },
+      {
+        title: "Branding & identity",
+        description: "Develop a distinctive brand, from its positioning and story to its visual identity and packaging.",
+        href: "/contact?interest=Branding"
+      },
+      {
+        title: "Digital & ecommerce",
+        description: "Create Shopify and bespoke websites built around the way fragrance brands launch, sell and grow.",
+        href: "/perfume-brand-websites"
+      },
+      {
+        title: "Factory technology",
+        description: "Develop bespoke ERP solutions around the operational needs of fragrance manufacturers.",
+        href: "/perfume-manufacturing-erp"
+      },
+      {
+        title: "Consultancy",
+        description: "Access expertise across fragrance development, manufacturing, market entry and commercial strategy.",
+        href: "/contact?interest=Consultancy"
+      }
+    ],
+    enquiry: {
+      label: "Talk to us",
+      href: "/contact"
+    }
+  },
+  starter: starterTeaser,
   work: {
     title: "Selected work",
-    credit: "In association with TAC Perfumes",
-    projectSlugs: ["firmino", "rizla", "alpac-london"],
-    all: { label: "View all case studies", href: "/case-studies" },
+    intro: "Different brands. Different ambitions. One fragrance partner.",
+    credit: "Selected projects delivered in association with our manufacturing partner.",
+    projectSlugs: [
+      "firmino",
+      "rizla",
+      "alpac-london"
+    ],
+    all: {
+      label: "View all case studies",
+      href: "/case-studies"
+    }
+  },
+  articles: {
+    title: "Articles",
+    description: "Explore the business, science and technology behind fragrance.",
+    all: {
+      label: "View all articles",
+      href: "/blogs"
+    }
   },
   questions: {
     title: "Common questions",
-    guide: { label: "Read the Private Label Guide", href: privateLabel.guideHref },
-    readingTitle: "From the journal",
-    reading: [starterArticle, blendArticle],
+    guide: {
+      label: "Read the Private Label Guide",
+      href: privateLabel.guideHref
+    }
   },
-} as const;
+  closing: {
+    title: "What would you like to create?",
+    intro: "A fragrance. A brand. A new way of doing business.",
+    description: "Tell us what you have in mind.",
+    enquiry: {
+      label: "Book a call",
+      href: consultationHref
+    }
+  }
+};
 
 export type GuideImage = { src: string; alt: string };
 export type PortfolioProject = {

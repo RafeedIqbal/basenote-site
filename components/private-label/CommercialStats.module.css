@@ -4,7 +4,7 @@
 
 .section.standalone {
   padding-top: clamp(48px, 6vw, 80px);
-  padding-bottom: clamp(96px, 12vw, 172px);
+  padding-bottom: 0;
 }
 
 .section .heading {

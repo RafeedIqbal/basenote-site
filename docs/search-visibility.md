@@ -1,26 +1,36 @@
 # Search visibility and reporting
 
-The primary audience is an English-speaking fragrance buyer. Private label manufacturing and e-commerce development lead acquisition. Each offer has a page a buyer can cite, a description of what the customer receives, evidence or a worked example, and an enquiry that selects the relevant product.
+The homepage introduces three ways to work with Basenote. Visitors can launch a private label fragrance, run a perfume bar with Blend Engine or register interest in Alchemy AI. The Starter Kit and supporting services have their own pages and enquiry links.
 
 | Buyer intent | Canonical page | Evidence and next action |
 | --- | --- | --- |
 | Commission finished private label perfume | `/private-label` | Manufacturing stages, UAE partner, typical minimum of 500 units per fragrance and indicative 8–12 weeks. Request a project quote with the fragrance, components and destination. |
 | Commission a Shopify or bespoke fragrance shop | `/perfume-brand-websites` | ALPAC London storefront and case study. Enquire about a standalone build or a Starter Kit upgrade. |
-| Test demand for a first fragrance | `/starter-kit` | Three individually quoted packages: a fragrance workshop, a waitlist website and UK sample production. Select Starter Kit on the enquiry. |
+| Test demand for a first fragrance | `/starter-kit` | Fragrance Development includes up to two rounds of up to five samples each and one approved 50ml bottle. Digital Launch adds a waitlist and mockups. Digital + Sample Batch adds 10–20 UK-made units. Each package is quoted individually. |
 | Source or develop fragrance oil in bulk | `/wholesale-fragrance-oils` | Sourcing versus bespoke creation, 10 kg per oil and an indicative 2–10 weeks. Brief the application, each oil and its quantity. |
-| Run an in-store perfume blending counter | `/blend-engine` | Staff consultation, trial and production ticket. Discuss a retail location. |
-| Connect factory purchasing, stock and production | `/perfume-manufacturing-erp` | Worked example linking a formula revision, lots, work order and filling handover. Request a workflow demo. |
-| Trial AI-assisted perfume formulation | `/alchemy-engine` | Follow a brief to a candidate formula and a perfumer’s bench evaluation. Request an Alchemy demo. |
+| Run an in-store perfume blending counter | `/blend-engine` | Staff consultation, trial and production ticket. Discuss licensing per location. |
+| Connect factory purchasing, stock and production | `/perfume-manufacturing-erp` | Worked example linking a formula revision, lots, work order and filling handover. Book a discovery call for a bespoke implementation. |
+| Explore AI-assisted perfume formulation | `/alchemy-engine` | Alchemy AI is in development. The proposed workflow keeps physical evaluation and approval with the chemist. Register interest. |
+
+## Structured data and AI reference text
+
+The page graphs in `lib/structured-data.ts` use the same metadata, team profiles and FAQ pairs as the rendered pages. The homepage defines the organisation and website. Other pages refer to those IDs. Blend Engine and Alchemy AI are software applications. Factory ERP and the four other services use the Service type. The existing `#offer` IDs stay stable. Keep the visible breadcrumbs and their markup in sync.
+
+The Articles index at `/blogs` uses its own title and description. Each published article uses its real byline, cover and dates. Blog posts use BlogPosting. Case studies have separate URLs and use Article. Check the seven FAQ sections, including the retained homepage and Private Label questions, against their rendered JSON-LD after changing copy.
+
+The `/llms.txt` route uses the curated summaries in `data/llms.ts` from the December 2026 GEO package and filters links against the same public pages and articles used by the sitemap. Check the summaries when products, team roles or commercial terms change. New articles require an explicit entry in the curated list to appear here. Crawler permissions remain in `robots.txt`.
+
+Run `node --import tsx --test lib/site.test.ts lib/structured-data.test.ts` to check graph identities, FAQ text, metadata, article details and link filtering.
 
 ## Publication and technical checks
 
-The homepage and footer link buyers into the offer pages. The journal and case study link to the relevant offer. Mention registered identity and manufacturing partners in their actual roles. Keep qualifications beside prices, minimums and timelines. Label illustrative workflows and use real public client evidence with permission.
+The homepage and footer link buyers into the offer pages. Articles and case studies link to the relevant offer. Mention registered identity and manufacturing partners in their actual roles. Keep qualifications beside prices, minimums and timelines. Label illustrative workflows and use real public client evidence with permission.
 
-The website briefing guide is dated 17 December 2026 and the wholesale oil guide 30 December 2026, both UTC. Payload filters future articles on anonymous reads. The public article cache refreshes on demand at five-minute intervals. Each due article joins its product page, journal and sitemap when the cache refreshes. Confirm the status, canonical, date, internal links and sitemap entry on publication.
+The website briefing guide is dated 17 December 2026 and the wholesale oil guide 30 December 2026, both UTC. Payload filters future articles on anonymous reads. The public article cache refreshes on demand at five-minute intervals. Each due article joins its product page, Articles index and sitemap when the cache refreshes. Confirm the status, canonical, date, internal links and sitemap entry on publication.
 
 Only canonical, published URLs belong in the sitemap. A published CMS change supplies its modification date. Templates supply a per-page canonical, a visible breadcrumb and corresponding structured data on offers and articles. Media delivery is available to crawlers. Keep search previews and bots eligible to read the visible copy. Google links AI eligibility to normal indexing and snippet eligibility. [Google Search guidance](https://developers.google.com/search/docs/appearance/ai-features)
 
-For an existing CMS installation, `npm run cms:release-search` displays proposed changes with the target database environment. Add `-- --apply --stage-guides` to apply the release and create the two new guides as private drafts ahead of a code promotion. After the date-aware public application is live, run the same command with `-- --apply --publish-staged` to publish the two matching staged records with their editorial dates. An editor change to a staged guide stops this second step. The release compares previous defaults field by field, honours unpublished records and reports editor-owned differences. Subsequent runs recognise the stored release marker.
+For existing CMS content, `npm run cms:release-geo` previews page updates and corrections to the published Starter Kit and factory workflow guides. Review the field differences and any conflicts before applying changes to an authorised target. The update preserves editorial changes and skips draft and scheduled records. It creates no articles. The older `cms:release-search` workflow for staging guides is separate.
 
 Submit the sitemap in the verified Google and Bing properties. For a changed URL, submit its canonical URL to IndexNow with the published root verification key. Only submit live or deliberately removed URLs. An accepted notification records receipt. Inspect index coverage in the webmaster property separately. [IndexNow protocol](https://www.indexnow.org/documentation)
 

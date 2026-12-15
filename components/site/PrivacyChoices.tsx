@@ -57,7 +57,7 @@ export default function PrivacyChoices() {
       } else if (target.hostname === "calendly.com") {
         const offers: Record<string, string> = { "/private-label": "Private Label", "/private-label/guide": "Private Label", "/starter-kit": "Starter Kit",
           "/perfume-brand-websites": "Perfume Websites", "/wholesale-fragrance-oils": "Fragrance Oils", "/blend-engine": "Blend Engine",
-          "/alchemy-engine": "Alchemy Engine", "/perfume-manufacturing-erp": "Factory ERP" };
+          "/alchemy-engine": "Alchemy AI", "/perfume-manufacturing-erp": "Factory ERP" };
         reportEnquiryEvent("booking_click", offers[pathname] ?? new URL(location.href).searchParams.get("interest"));
       }
     };

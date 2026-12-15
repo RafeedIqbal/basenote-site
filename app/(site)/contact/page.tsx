@@ -1,3 +1,4 @@
+import { canonicalInterest } from "@/lib/enquiry-interest";
 import { pageMetadata } from "@/lib/cms/public";
 import { ContactLandingPage } from "@/components/site/ContactPage";
 
@@ -15,5 +16,5 @@ export default async function Contact({ searchParams }: ContactPageProps) {
   const interest = typeof params.interest === "string" ? params.interest : undefined;
   const brief = typeof params.brief === "string" ? params.brief : undefined;
 
-  return <ContactLandingPage defaultInterest={interest} defaultMessage={brief} />;
+  return <ContactLandingPage defaultInterest={canonicalInterest(interest)} defaultMessage={brief} />;
 }
